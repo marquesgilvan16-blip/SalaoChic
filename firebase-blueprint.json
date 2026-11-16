@@ -1,0 +1,222 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Client loyalty and barber preference profile without PII",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["client", "barber", "admin"] },
+        "stamps": { "type": "number" },
+        "tier": { "type": "string", "enum": ["Bronze", "Prata", "Ouro", "Obsidian Master"] },
+        "preferredBarberId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "stamps", "tier", "createdAt", "updatedAt"]
+    },
+    "UserPrivateContact": {
+      "title": "UserPrivateContact",
+      "description": "Isolated PII contact information for a user",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "whatsappPhone": { "type": "string", "minLength": 8, "maxLength": 25 },
+        "email": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "whatsappPhone", "updatedAt"]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Barbershop service offering",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Cabelo", "Barba", "Sobrancelhas", "Combo"] },
+        "description": { "type": "string", "maxLength": 400 },
+        "hygieneNote": { "type": "string", "maxLength": 120 },
+        "durationMin": { "type": "number" },
+        "price": { "type": "number" },
+        "featured": { "type": "boolean" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "title", "category", "durationMin", "price", "active"]
+    },
+    "BarberProfile": {
+      "title": "BarberProfile",
+      "description": "Public barber specialist profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "rating": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "name", "specialty", "rating", "active"]
+    },
+    "BarberPrivateContact": {
+      "title": "BarberPrivateContact",
+      "description": "Private WhatsApp contact for barber notifications",
+      "type": "object",
+      "properties": {
+        "barberId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "whatsappPhone": { "type": "string", "minLength": 8, "maxLength": 25 }
+      },
+      "required": ["barberId", "whatsappPhone"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Online barbershop booking with 20% PIX deposit and WhatsApp tracking",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "clientPhone": { "type": "string", "minLength": 8, "maxLength": 25 },
+        "barberId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "barberName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "serviceTitle": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "addonTitle": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "time": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "totalAmount": { "type": "number" },
+        "depositAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["PIX", "Especie", "Cartao"] },
+        "status": { "type": "string", "enum": ["aguardando_sinal", "confirmado", "em_atendimento", "concluido", "cancelado"] },
+        "loyaltyCredited": { "type": "boolean" },
+        "whatsappClientSent": { "type": "boolean" },
+        "whatsappBarberSent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "clientId", "clientName", "clientPhone", "barberId", "barberName", "serviceTitle", "date", "time", "totalAmount", "depositAmount", "remainingAmount", "paymentMethod", "status", "loyaltyCredited", "whatsappClientSent", "whatsappBarberSent", "createdAt", "updatedAt"]
+    },
+    "BookedSlot": {
+      "title": "BookedSlot",
+      "description": "PII-free slot lock preventing double booking",
+      "type": "object",
+      "properties": {
+        "barberId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "time": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["reserved", "released"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["barberId", "date", "time", "appointmentId", "clientId", "status", "createdAt"]
+    },
+    "SupplyItem": {
+      "title": "SupplyItem",
+      "description": "Barbershop inventory supply item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "minStock": { "type": "number" },
+        "unitCost": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "quantity", "unit", "minStock", "unitCost", "updatedAt"]
+    },
+    "CashTransaction": {
+      "title": "CashTransaction",
+      "description": "Financial cash register entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "description": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "type": { "type": "string", "enum": ["entrada_sinal", "entrada_saldo", "venda_produto", "despesa"] },
+        "method": { "type": "string", "enum": ["PIX", "Especie", "Cartao"] },
+        "amount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clientId", "description", "type", "method", "amount", "createdAt"]
+    },
+    "WhatsAppLog": {
+      "title": "WhatsAppLog",
+      "description": "Audit log of WhatsApp notifications sent to clients and barbers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientRole": { "type": "string", "enum": ["cliente", "barbeiro"] },
+        "recipientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "channel": { "type": "string", "enum": ["webhook", "wa_me"] },
+        "messagePreview": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["enviado", "link_gerado", "erro"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "appointmentId", "clientId", "recipientRole", "recipientName", "channel", "messagePreview", "status", "createdAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Authorized barbershop administrator marker",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["uid"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Client loyalty stamps, tier, and barber preference"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateContact" },
+      "description": "Isolated PII contact info for user"
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Barbershop services catalog"
+    },
+    "/barbers/{barberId}": {
+      "schema": { "$ref": "#/entities/BarberProfile" },
+      "description": "Public barber profiles"
+    },
+    "/barbers_private/{barberId}": {
+      "schema": { "$ref": "#/entities/BarberPrivateContact" },
+      "description": "Barber WhatsApp numbers (Admin only)"
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Client appointments with 20% PIX deposit and WhatsApp flags"
+    },
+    "/booked_slots/{slotId}": {
+      "schema": { "$ref": "#/entities/BookedSlot" },
+      "description": "PII-free slot availability locks"
+    },
+    "/supplies/{supplyId}": {
+      "schema": { "$ref": "#/entities/SupplyItem" },
+      "description": "Barbershop inventory supplies"
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/CashTransaction" },
+      "description": "Cash register transactions"
+    },
+    "/whatsapp_logs/{logId}": {
+      "schema": { "$ref": "#/entities/WhatsAppLog" },
+      "description": "WhatsApp notification logs"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin role directory"
+    }
+  }
+}

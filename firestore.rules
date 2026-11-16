@@ -1,0 +1,362 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'marquesgilvan16@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Helpers ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'stamps', 'tier', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'role', 'stamps', 'tier', 'preferredBarberId', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.role in ['client', 'barber', 'admin']
+        && data.stamps is int && data.stamps >= 0 && data.stamps <= 1000
+        && data.tier in ['Bronze', 'Prata', 'Ouro', 'Obsidian Master']
+        && (!('preferredBarberId' in data) || (data.preferredBarberId is string && data.preferredBarberId.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateContact(data) {
+      return data.keys().hasAll(['uid', 'fullName', 'whatsappPhone', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'fullName', 'whatsappPhone', 'email', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+        && data.whatsappPhone is string && data.whatsappPhone.size() >= 8 && data.whatsappPhone.size() <= 25
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidServiceItem(data) {
+      return data.keys().hasAll(['id', 'title', 'category', 'durationMin', 'price', 'active'])
+        && data.keys().hasOnly(['id', 'title', 'category', 'description', 'hygieneNote', 'durationMin', 'price', 'featured', 'active'])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.category in ['Cabelo', 'Barba', 'Sobrancelhas', 'Combo']
+        && (!('description' in data) || (data.description is string && data.description.size() <= 400))
+        && (!('hygieneNote' in data) || (data.hygieneNote is string && data.hygieneNote.size() <= 120))
+        && data.durationMin is number && data.durationMin >= 5 && data.durationMin <= 360
+        && data.price is number && data.price >= 0 && data.price <= 10000
+        && (!('featured' in data) || data.featured is bool)
+        && data.active is bool;
+    }
+
+    function isValidBarberProfile(data) {
+      return data.keys().hasAll(['id', 'name', 'specialty', 'rating', 'active'])
+        && data.keys().hasOnly(['id', 'name', 'specialty', 'rating', 'active'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.specialty is string && data.specialty.size() >= 2 && data.specialty.size() <= 100
+        && data.rating is number && data.rating >= 0 && data.rating <= 5
+        && data.active is bool;
+    }
+
+    function isValidBarberPrivateContact(data) {
+      return data.keys().hasAll(['barberId', 'whatsappPhone'])
+        && data.keys().hasOnly(['barberId', 'whatsappPhone'])
+        && isValidId(data.barberId)
+        && data.whatsappPhone is string && data.whatsappPhone.size() >= 8 && data.whatsappPhone.size() <= 25;
+    }
+
+    function isValidAppointment(data) {
+      return data.keys().hasAll([
+          'id', 'code', 'clientId', 'clientName', 'clientPhone',
+          'barberId', 'barberName', 'serviceTitle', 'date', 'time',
+          'totalAmount', 'depositAmount', 'remainingAmount',
+          'paymentMethod', 'status', 'loyaltyCredited',
+          'whatsappClientSent', 'whatsappBarberSent', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'code', 'clientId', 'clientName', 'clientPhone',
+          'barberId', 'barberName', 'serviceTitle', 'addonTitle', 'date', 'time',
+          'totalAmount', 'depositAmount', 'remainingAmount',
+          'paymentMethod', 'status', 'loyaltyCredited',
+          'whatsappClientSent', 'whatsappBarberSent', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.code is string && data.code.size() >= 4 && data.code.size() <= 20
+        && isValidId(data.clientId)
+        && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120
+        && data.clientPhone is string && data.clientPhone.size() >= 8 && data.clientPhone.size() <= 25
+        && isValidId(data.barberId)
+        && data.barberName is string && data.barberName.size() >= 2 && data.barberName.size() <= 100
+        && data.serviceTitle is string && data.serviceTitle.size() >= 2 && data.serviceTitle.size() <= 200
+        && (!('addonTitle' in data) || (data.addonTitle is string && data.addonTitle.size() <= 120))
+        && data.date is string && data.date.size() >= 8 && data.date.size() <= 20
+        && data.time is string && data.time.size() >= 4 && data.time.size() <= 10
+        && data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 50000
+        && data.depositAmount is number && data.depositAmount >= 0 && data.depositAmount <= 50000
+        && data.remainingAmount is number && data.remainingAmount >= 0 && data.remainingAmount <= 50000
+        && data.paymentMethod in ['PIX', 'Especie', 'Cartao']
+        && data.status in ['aguardando_sinal', 'confirmado', 'em_atendimento', 'concluido', 'cancelado']
+        && data.loyaltyCredited is bool
+        && data.whatsappClientSent is bool
+        && data.whatsappBarberSent is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBookedSlot(data) {
+      return data.keys().hasAll(['barberId', 'date', 'time', 'appointmentId', 'clientId', 'status', 'createdAt'])
+        && data.keys().hasOnly(['barberId', 'date', 'time', 'appointmentId', 'clientId', 'status', 'createdAt'])
+        && isValidId(data.barberId)
+        && data.date is string && data.date.size() >= 8 && data.date.size() <= 20
+        && data.time is string && data.time.size() >= 4 && data.time.size() <= 10
+        && isValidId(data.appointmentId)
+        && isValidId(data.clientId)
+        && data.status in ['reserved', 'released']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSupplyItem(data) {
+      return data.keys().hasAll(['id', 'name', 'category', 'quantity', 'unit', 'minStock', 'unitCost', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'category', 'quantity', 'unit', 'minStock', 'unitCost', 'updatedAt'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 60
+        && data.quantity is number && data.quantity >= 0 && data.quantity <= 100000
+        && data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 30
+        && data.minStock is number && data.minStock >= 0 && data.minStock <= 100000
+        && data.unitCost is number && data.unitCost >= 0 && data.unitCost <= 50000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCashTransaction(data) {
+      return data.keys().hasAll(['id', 'clientId', 'description', 'type', 'method', 'amount', 'createdAt'])
+        && data.keys().hasOnly(['id', 'appointmentId', 'clientId', 'description', 'type', 'method', 'amount', 'createdAt'])
+        && isValidId(data.id)
+        && (!('appointmentId' in data) || (data.appointmentId is string && data.appointmentId.size() <= 128))
+        && isValidId(data.clientId)
+        && data.description is string && data.description.size() >= 2 && data.description.size() <= 180
+        && data.type in ['entrada_sinal', 'entrada_saldo', 'venda_produto', 'despesa']
+        && data.method in ['PIX', 'Especie', 'Cartao']
+        && data.amount is number && data.amount >= 0 && data.amount <= 100000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWhatsAppLog(data) {
+      return data.keys().hasAll(['id', 'appointmentId', 'clientId', 'recipientRole', 'recipientName', 'channel', 'messagePreview', 'status', 'createdAt'])
+        && data.keys().hasOnly(['id', 'appointmentId', 'clientId', 'recipientRole', 'recipientName', 'channel', 'messagePreview', 'status', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.appointmentId)
+        && isValidId(data.clientId)
+        && data.recipientRole in ['cliente', 'barbeiro']
+        && data.recipientName is string && data.recipientName.size() >= 2 && data.recipientName.size() <= 120
+        && data.channel in ['webhook', 'wa_me']
+        && data.messagePreview is string && data.messagePreview.size() >= 2 && data.messagePreview.size() <= 600
+        && data.status in ['enviado', 'link_gerado', 'erro']
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Users (loyalty stamps & preferences, no PII)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isVerified()
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || (isOwner(userId) && incoming().role == 'client' && incoming().stamps == 0 && incoming().tier == 'Bronze'));
+      allow update: if isValidId(userId) && isVerified()
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().role == existing().role && incoming().stamps == existing().stamps && incoming().tier == existing().tier && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredBarberId', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Isolated PII subcollection
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isValidId(userId) && isValidId(docId) && isVerified()
+          && (isOwner(userId) || isAdmin())
+          && isValidUserPrivateContact(incoming())
+          && incoming().uid == userId
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(docId) && isVerified()
+          && (isOwner(userId) || isAdmin())
+          && isValidUserPrivateContact(incoming())
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'whatsappPhone', 'email', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(docId) && isAdmin();
+      }
+    }
+
+    // Services catalog
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (existing().active == true || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isValidId(serviceId) && isAdmin() && isValidServiceItem(incoming());
+      allow update: if isValidId(serviceId) && isAdmin() && isValidServiceItem(incoming());
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    // Barbers public showcase
+    match /barbers/{barberId} {
+      allow get: if isValidId(barberId) && (existing().active == true || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isValidId(barberId) && isAdmin() && isValidBarberProfile(incoming());
+      allow update: if isValidId(barberId) && isAdmin() && isValidBarberProfile(incoming());
+      allow delete: if isValidId(barberId) && isAdmin();
+    }
+
+    // Barbers private WhatsApp numbers
+    match /barbers_private/{barberId} {
+      allow get, list: if isAdmin();
+      allow create, update: if isValidId(barberId) && isAdmin() && isValidBarberPrivateContact(incoming());
+      allow delete: if isValidId(barberId) && isAdmin();
+    }
+
+    // Appointments
+    match /appointments/{appointmentId} {
+      allow get: if isValidId(appointmentId) && isSignedIn() && (existing().clientId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().clientId == request.auth.uid || isAdmin());
+      allow create: if isValidId(appointmentId) && isVerified()
+        && isValidAppointment(incoming())
+        && incoming().id == appointmentId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            incoming().clientId == request.auth.uid
+            && incoming().status in ['aguardando_sinal', 'confirmado']
+            && incoming().loyaltyCredited == false
+          )
+        );
+      allow update: if isValidId(appointmentId) && isVerified()
+        && isValidAppointment(incoming())
+        && incoming().id == existing().id
+        && incoming().clientId == existing().clientId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().clientId == request.auth.uid
+            && !(existing().status in ['concluido', 'cancelado'])
+            && incoming().loyaltyCredited == existing().loyaltyCredited
+            && (
+              (incoming().status == 'cancelado' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+              (incoming().status == existing().status && incoming().diff(existing()).affectedKeys().hasOnly(['whatsappClientSent', 'whatsappBarberSent', 'updatedAt']))
+            )
+          )
+        );
+      allow delete: if isValidId(appointmentId) && isAdmin();
+    }
+
+    // PII-free slot availability locks
+    match /booked_slots/{slotId} {
+      allow get: if isValidId(slotId) && (existing().status == 'reserved' || isAdmin());
+      allow list: if existing().status == 'reserved' || isAdmin();
+      allow create: if isValidId(slotId) && isVerified()
+        && isValidBookedSlot(incoming())
+        && incoming().createdAt == request.time
+        && (isAdmin() || (incoming().clientId == request.auth.uid && incoming().status == 'reserved'));
+      allow update: if isValidId(slotId) && isVerified()
+        && isValidBookedSlot(incoming())
+        && incoming().clientId == existing().clientId
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin() ||
+          (existing().clientId == request.auth.uid && incoming().status == 'released' && incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+        );
+      allow delete: if isValidId(slotId) && isAdmin();
+    }
+
+    // Supplies inventory (Insumos)
+    match /supplies/{supplyId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(supplyId) && isAdmin()
+        && isValidSupplyItem(incoming())
+        && incoming().id == supplyId
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(supplyId) && isAdmin()
+        && isValidSupplyItem(incoming())
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(supplyId) && isAdmin();
+    }
+
+    // Financial Cash Register (Caixa)
+    match /transactions/{txId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(txId) && isVerified()
+        && isValidCashTransaction(incoming())
+        && incoming().id == txId
+        && incoming().createdAt == request.time
+        && (
+          isAdmin() ||
+          (incoming().clientId == request.auth.uid && incoming().type == 'entrada_sinal')
+        );
+      allow update: if isValidId(txId) && isAdmin() && isValidCashTransaction(incoming());
+      allow delete: if isValidId(txId) && isAdmin();
+    }
+
+    // WhatsApp Notification Logs
+    match /whatsapp_logs/{logId} {
+      allow get: if isValidId(logId) && isSignedIn() && (existing().clientId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().clientId == request.auth.uid || isAdmin());
+      allow create: if isValidId(logId) && isVerified()
+        && isValidWhatsAppLog(incoming())
+        && incoming().id == logId
+        && incoming().createdAt == request.time
+        && (
+          isAdmin() ||
+          (incoming().clientId == request.auth.uid && incoming().recipientRole == 'cliente')
+        );
+      allow update, delete: if isValidId(logId) && isAdmin();
+    }
+
+    // Admins directory
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(userId) && isAdmin();
+    }
+  }
+}

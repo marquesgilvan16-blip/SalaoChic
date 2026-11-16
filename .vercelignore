@@ -1,0 +1,6 @@
+node_modules/
+.next/
+.antigravity/
+.aistudio/
+.agents/
+.vscode/

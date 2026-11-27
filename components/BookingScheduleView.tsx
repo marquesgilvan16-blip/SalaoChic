@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import {
   BarberProfile,
+  CustomerClassification,
   ProductAddon,
   ServiceItem,
   TIME_SLOTS,
@@ -34,6 +35,7 @@ interface BookingScheduleViewProps {
   selectedBarberId: string;
   selectedDate: string;
   selectedTime: string;
+  classification: CustomerClassification;
   products: ProductAddon[];
   selectedProductIds: string[];
   occupiedSlotKeys: Set<string>;
@@ -46,10 +48,12 @@ interface BookingScheduleViewProps {
   onSelectBarber: (barberId: string) => void;
   onSelectDate: (dateIso: string) => void;
   onSelectTime: (time: string) => void;
+  onSelectClassification: (classification: CustomerClassification) => void;
   onToggleProduct: (productId: string) => void;
   onClearAllBooking: () => void;
   onUpdateContact: (name: string, phone: string) => void;
   onProceedToPayment: () => void;
+  onOpenWaitlistModal?: () => void;
 }
 
 export default function BookingScheduleView({
@@ -59,6 +63,7 @@ export default function BookingScheduleView({
   selectedBarberId,
   selectedDate,
   selectedTime,
+  classification = 'adulto',
   products,
   selectedProductIds,
   occupiedSlotKeys,
@@ -71,10 +76,12 @@ export default function BookingScheduleView({
   onSelectBarber,
   onSelectDate,
   onSelectTime,
+  onSelectClassification,
   onToggleProduct,
   onClearAllBooking,
   onUpdateContact,
   onProceedToPayment,
+  onOpenWaitlistModal,
 }: BookingScheduleViewProps) {
   const servicesScrollRef = useRef<HTMLDivElement | null>(null);
   const step1Ref = useRef<HTMLDivElement | null>(null);
@@ -634,24 +641,55 @@ export default function BookingScheduleView({
                 const slotKey = `${activeBarber?.id || ''}_${selectedDate}_${slot}`;
                 const isBooked = occupiedSlotKeys.has(slotKey);
                 const isSelected = selectedTime === slot && !isBooked;
+                const isQuarterBeforeHour = slot.endsWith(':45');
                 return (
                   <button
                     key={slot}
                     type="button"
                     disabled={isBooked}
                     onClick={() => handleTimeSlotClick(slot)}
-                    className={`font-mono-tabular flex h-11 items-center justify-center rounded-lg border text-xs transition-all ${
+                    className={`font-mono-tabular relative flex h-11 flex-col items-center justify-center rounded-lg border text-xs transition-all ${
                       isBooked
                         ? 'cursor-not-allowed border-white/5 bg-[#131316] font-semibold text-[#71717a] line-through opacity-40'
                         : isSelected
                         ? 'border-[#D97706] bg-[#D97706] font-bold text-[#131316] shadow-[0_0_14px_-4px_rgba(217,119,6,0.5)] hover:scale-[1.03]'
+                        : isQuarterBeforeHour
+                        ? 'border-[#D97706]/40 bg-[#1f1b14] font-semibold text-[#ffb77d] hover:scale-[1.03] hover:border-[#D97706]'
                         : 'border-white/8 bg-[#131316] font-semibold text-[#e4e1e6] hover:scale-[1.03] hover:border-[#D97706]/50'
                     }`}
                   >
-                    {slot}
+                    <span>{slot}</span>
+                    {isQuarterBeforeHour && !isBooked && (
+                      <span className={`text-[8px] font-bold leading-none tracking-tight ${
+                        isSelected ? 'text-[#131316]' : 'text-[#f59e0b]'
+                      }`}>
+                        -15 min
+                      </span>
+                    )}
                   </button>
                 );
               })}
+            </div>
+
+            {/* Link para Fila de Espera */}
+            <div className="mt-3 flex flex-col items-start justify-between gap-3 rounded-lg border border-[#D97706]/30 bg-[#D97706]/10 p-3 sm:flex-row sm:items-center">
+              <div className="space-y-0.5">
+                <p className="font-display text-xs font-bold text-[#ffb77d]">
+                  Horário ocupado ou não encontrou sua vaga?
+                </p>
+                <p className="text-[11px] text-[#a1a1aa]">
+                  Entre na nossa Fila de Espera com Notificação de Vaga Aberta por WhatsApp.
+                </p>
+              </div>
+              {onOpenWaitlistModal && (
+                <button
+                  type="button"
+                  onClick={onOpenWaitlistModal}
+                  className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3 text-xs font-bold text-[#131316] transition-colors hover:bg-[#F59E0B]"
+                >
+                  Entrar na Fila de Espera
+                </button>
+              )}
             </div>
           </section>
 
@@ -755,12 +793,65 @@ export default function BookingScheduleView({
 
         {/* Right Summary & Breakdown Column */}
         <div className="space-y-5 lg:col-span-5">
-          {/* Quick Contact Check */}
-          <div className="rounded-xl border border-white/8 bg-[#18181b] p-5 space-y-3">
+          {/* Quick Contact & Classification Check */}
+          <div className="rounded-xl border border-white/8 bg-[#18181b] p-5 space-y-4">
             <h2 className="font-display text-sm font-semibold text-[#e4e1e6]">
-              Dados para Notificação WhatsApp
+              Classificação & Notificação WhatsApp
             </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+
+            {/* Seletor de Classificação: IDOSO, CRIANÇA, ADULTO */}
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium text-[#dbc2b0]">
+                Classificação do Atendimento
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => onSelectClassification('adulto')}
+                  className={`flex h-10 items-center justify-center rounded-lg border text-xs font-semibold transition-all ${
+                    classification === 'adulto'
+                      ? 'border-[#D97706] bg-[#D97706] text-[#131316] font-bold shadow-[0_0_12px_-3px_rgba(217,119,6,0.5)]'
+                      : 'border-white/10 bg-[#131316] text-[#a1a1aa] hover:border-white/20 hover:text-[#e4e1e6]'
+                  }`}
+                >
+                  Geral / Adulto
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectClassification('idoso')}
+                  className={`flex h-10 items-center justify-center rounded-lg border text-xs font-semibold transition-all ${
+                    classification === 'idoso'
+                      ? 'border-[#D97706] bg-[#D97706] text-[#131316] font-bold shadow-[0_0_12px_-3px_rgba(217,119,6,0.5)]'
+                      : 'border-white/10 bg-[#131316] text-[#ffb77d] hover:border-[#D97706]/40 hover:text-white'
+                  }`}
+                >
+                  Idoso (60+)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectClassification('crianca')}
+                  className={`flex h-10 items-center justify-center rounded-lg border text-xs font-semibold transition-all ${
+                    classification === 'crianca'
+                      ? 'border-[#D97706] bg-[#D97706] text-[#131316] font-bold shadow-[0_0_12px_-3px_rgba(217,119,6,0.5)]'
+                      : 'border-white/10 bg-[#131316] text-[#ffb77d] hover:border-[#D97706]/40 hover:text-white'
+                  }`}
+                >
+                  Criança / Kids
+                </button>
+              </div>
+              {classification === 'idoso' && (
+                <p className="text-[11px] text-[#ffb77d]">
+                  ✓ Atendimento prioritário e adaptado com conforto extra na barbearia.
+                </p>
+              )}
+              {classification === 'crianca' && (
+                <p className="text-[11px] text-[#ffb77d]">
+                  ✓ Atendimento paciente com assento elevado infantil e cuidado com navalhetes.
+                </p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 pt-1">
               <div>
                 <label className="mb-1 block text-xs text-[#a1a1aa]">
                   Seu Nome
@@ -877,7 +968,14 @@ export default function BookingScheduleView({
                   : selectedDate || 'Escolha a data'}{' '}
                 · {selectedTime || 'Escolha um horário'}
               </span>
-              <span>{activeBarber?.name || 'Escolha um barbeiro'}</span>
+              <span className="flex items-center gap-1.5">
+                <span>{activeBarber?.name || 'Escolha um barbeiro'}</span>
+                {classification !== 'adulto' && (
+                  <span className="rounded bg-[#D97706]/20 px-1.5 py-0.5 font-semibold text-[#ffb77d] uppercase text-[10px]">
+                    {classification}
+                  </span>
+                )}
+              </span>
             </div>
 
             <button

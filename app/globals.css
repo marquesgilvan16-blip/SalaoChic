@@ -18,6 +18,70 @@
     --border-amber: rgba(217, 119, 6, 0.38);
   }
 
+  /* Modo Claro - Visual Limpo, Premium e Legível */
+  html.light,
+  body.light {
+    --bg-canvas: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-surface-low: #f1f5f9;
+    --bg-surface-high: #e2e8f0;
+    --bg-surface-highest: #cbd5e1;
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --accent-amber: #d97706;
+    --accent-amber-soft: #b45309;
+    --accent-gold: #f59e0b;
+    --border-hairline: rgba(0, 0, 0, 0.1);
+    --border-amber: rgba(217, 119, 6, 0.45);
+  }
+
+  html.light .bg-\[\#131316\],
+  body.light .bg-\[\#131316\] {
+    background-color: #f1f5f9 !important;
+  }
+
+  html.light .bg-\[\#18181b\],
+  body.light .bg-\[\#18181b\] {
+    background-color: #ffffff !important;
+  }
+
+  html.light .bg-\[\#1b1b1e\],
+  body.light .bg-\[\#1b1b1e\] {
+    background-color: #f8fafc !important;
+  }
+
+  html.light .bg-\[\#27272a\],
+  body.light .bg-\[\#27272a\] {
+    background-color: #e2e8f0 !important;
+  }
+
+  html.light .text-\[\#e4e1e6\],
+  body.light .text-\[\#e4e1e6\] {
+    color: #0f172a !important;
+  }
+
+  html.light .text-\[\#dbc2b0\],
+  body.light .text-\[\#dbc2b0\] {
+    color: #475569 !important;
+  }
+
+  html.light .text-\[\#a1a1aa\],
+  body.light .text-\[\#a1a1aa\] {
+    color: #64748b !important;
+  }
+
+  html.light .border-white\/8,
+  html.light .border-white\/10,
+  html.light .border-white\/15,
+  html.light .border-white\/20,
+  body.light .border-white\/8,
+  body.light .border-white\/10,
+  body.light .border-white\/15,
+  body.light .border-white\/20 {
+    border-color: rgba(0, 0, 0, 0.12) !important;
+  }
+
   html,
   body {
     background-color: var(--bg-canvas);
@@ -25,6 +89,30 @@
     font-family: var(--font-body), system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    cursor: default;
+  }
+
+  /* Garante ponteiro padrão Windows para botões e links */
+  button,
+  [role="button"],
+  a,
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"],
+  input[type="number"],
+  textarea {
+    cursor: text;
+  }
+
+  button:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
   }
 
   h1,

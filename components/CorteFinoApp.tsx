@@ -14,6 +14,9 @@ import {
   Award,
   CreditCard,
   Lock,
+  Sun,
+  Moon,
+  BellRing,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { User } from 'firebase/auth';
@@ -38,14 +41,17 @@ import {
   CORTEFINO_PRODUCTS,
   CORTEFINO_SERVICES,
   CashTransaction,
+  CustomerClassification,
   INITIAL_APPOINTMENTS,
   INITIAL_SUPPLIES,
   INITIAL_TRANSACTIONS,
   PaymentMethod,
   SupplyItem,
+  WaitlistRecord,
   WhatsAppLogRecord,
   buildBarberWhatsAppMessage,
   buildClientWhatsAppMessage,
+  buildWaitlistCallWhatsAppMessage,
   buildWaMeLink,
   computeLoyaltyTier,
   getUpcomingDays,
@@ -72,6 +78,7 @@ import BookingScheduleView from './BookingScheduleView';
 import PixPaymentView from './PixPaymentView';
 import AdminManagementView from './AdminManagementView';
 import DriveSyncModal from './DriveSyncModal';
+import WaitlistModal from './WaitlistModal';
 
 interface WhatsAppDispatchSummary {
   role: 'cliente' | 'barbeiro';
@@ -95,6 +102,8 @@ export default function CorteFinoApp() {
   const [clientName, setClientName] = useState('Arthur Pendelton');
   const [clientPhone, setClientPhone] = useState('(11) 99999-9999');
   const [preferredBarberId, setPreferredBarberId] = useState('any');
+  const [classification, setClassification] =
+    useState<CustomerClassification>('adulto');
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [focusedServiceId, setFocusedServiceId] = useState<string>('');
   const [selectedBarberId, setSelectedBarberId] = useState<string>(
@@ -105,6 +114,28 @@ export default function CorteFinoApp() {
   );
   const [selectedTime, setSelectedTime] = useState<string>('11:00');
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
+
+  // Theme state ('dark' | 'light')
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+
+  // Waitlist state
+  const [showWaitlistModal, setShowWaitlistModal] = useState(false);
+  const [waitlist, setWaitlist] = useState<WaitlistRecord[]>([
+    {
+      id: 'wait_demo_1',
+      clientName: 'Marcos Vinicius',
+      clientPhone: '11987654321',
+      barberId: 'bar_mateus',
+      barberName: 'Mateus Silva',
+      serviceTitle: 'Corte Degradê Navalhado (Skin Fade)',
+      classification: 'adulto',
+      preferredDate: getUpcomingDays(0)[0].iso,
+      preferredPeriod: 'tarde',
+      status: 'esperando',
+      createdAtIso: new Date().toISOString(),
+      notes: 'Preferência após às 15h se liberar cadeira.',
+    },
+  ]);
 
   // Booking confirmation & WhatsApp state
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
@@ -162,6 +193,19 @@ export default function CorteFinoApp() {
         if (savedTxs) setTransactions(JSON.parse(savedTxs));
         const savedStamps = window.localStorage.getItem('cortefino_stamps_v1');
         if (savedStamps) setUserStamps(Number(savedStamps) || 3);
+        const savedWaitlist = window.localStorage.getItem('cortefino_waitlist_v1');
+        if (savedWaitlist) setWaitlist(JSON.parse(savedWaitlist));
+        const savedTheme = window.localStorage.getItem('cortefino_theme_v1');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          setTheme(savedTheme);
+          if (savedTheme === 'light') {
+            document.documentElement.classList.add('light');
+            document.body.classList.add('light');
+          } else {
+            document.documentElement.classList.remove('light');
+            document.body.classList.remove('light');
+          }
+        }
       } catch {
         // ignore storage errors
       }
@@ -220,10 +264,12 @@ export default function CorteFinoApp() {
       window.localStorage.setItem('cortefino_sups_v1', JSON.stringify(supplies));
       window.localStorage.setItem('cortefino_txs_v1', JSON.stringify(transactions));
       window.localStorage.setItem('cortefino_stamps_v1', String(userStamps));
+      window.localStorage.setItem('cortefino_waitlist_v1', JSON.stringify(waitlist));
+      window.localStorage.setItem('cortefino_theme_v1', theme);
     } catch {
       // ignore storage errors
     }
-  }, [appointments, supplies, transactions, userStamps]);
+  }, [appointments, supplies, transactions, userStamps, waitlist, theme]);
 
   // Firestore real-time listeners when authenticated
   useEffect(() => {
@@ -522,6 +568,7 @@ export default function CorteFinoApp() {
         clientId: clientUid,
         clientName: clientName.trim() || 'Cliente CorteFino',
         clientPhone: clientPhone.trim() || '(11) 99999-9999',
+        classification,
         barberId: activeBarber.id,
         barberName: activeBarber.name,
         serviceTitle: selectedServices.map((s) => s.title).join(' + '),
@@ -788,6 +835,81 @@ export default function CorteFinoApp() {
     showToast(`Insumo "${item.name}" adicionado ao estoque.`);
   };
 
+  const handleRegisterWaitlist = async (entry: {
+    clientName: string;
+    clientPhone: string;
+    barberId: string;
+    barberName: string;
+    serviceTitle: string;
+    classification: CustomerClassification;
+    preferredDate: string;
+    preferredPeriod: 'qualquer' | 'manha' | 'tarde' | 'noite';
+    notes?: string;
+  }) => {
+    const newEntry: WaitlistRecord = {
+      id: `wait_${Date.now()}`,
+      ...entry,
+      status: 'esperando',
+      createdAtIso: new Date().toISOString(),
+    };
+    setWaitlist((prev) => [newEntry, ...prev]);
+    showToast(`Adicionado à fila de espera para ${entry.preferredDate}!`);
+  };
+
+  const handleNotifyWaitlist = async (waitlistId: string, availableTime: string) => {
+    const target = waitlist.find((w) => w.id === waitlistId);
+    if (!target) return;
+
+    setWaitlist((prev) =>
+      prev.map((w) =>
+        w.id === waitlistId
+          ? { ...w, status: 'notificado', notifiedAtIso: new Date().toISOString() }
+          : w
+      )
+    );
+
+    const callMsg = buildWaitlistCallWhatsAppMessage(target, availableTime);
+    const log: WhatsAppLogRecord = {
+      id: `wa_wait_${Date.now()}`,
+      appointmentId: waitlistId,
+      clientId: 'waitlist',
+      recipientRole: 'cliente',
+      recipientName: target.clientName,
+      recipientPhone: target.clientPhone,
+      channel: 'wa_me',
+      messagePreview: callMsg.slice(0, 260),
+      waMeUrl: buildWaMeLink(target.clientPhone, callMsg),
+      status: 'link_gerado',
+      createdAtIso: new Date().toISOString(),
+    };
+    setWhatsappLogs((prev) => [log, ...prev]);
+    showToast(`Notificação de vaga aberta preparada para ${target.clientName}!`);
+  };
+
+  const handleUpdateWaitlistStatus = async (
+    waitlistId: string,
+    status: WaitlistRecord['status']
+  ) => {
+    setWaitlist((prev) =>
+      prev.map((w) => (w.id === waitlistId ? { ...w, status } : w))
+    );
+    showToast(`Status da fila atualizado.`);
+  };
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    if (typeof document !== 'undefined') {
+      if (nextTheme === 'light') {
+        document.documentElement.classList.add('light');
+        document.body.classList.add('light');
+      } else {
+        document.documentElement.classList.remove('light');
+        document.body.classList.remove('light');
+      }
+    }
+  };
+
   const handleAddTransaction = async (tx: {
     description: string;
     type: CashTransaction['type'];
@@ -943,18 +1065,39 @@ export default function CorteFinoApp() {
             })}
           </nav>
 
-          {/* Zone 3: Account action */}
+          {/* Zone 3: Account action & Theme toggle */}
           <div className="flex items-center gap-3 shrink-0">
+            {/* Botão Modo Claro / Modo Escuro (Apenas Ícone e Texto, sem caixa/borda, identidade visual) */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Ativar Modo Claro' : 'Ativar Modo Escuro'}
+              aria-label={theme === 'dark' ? 'Ativar Modo Claro' : 'Ativar Modo Escuro'}
+              className="group inline-flex items-center gap-1.5 py-1 px-1 font-display text-xs font-semibold text-[#dbc2b0] transition-colors hover:text-[#ffb77d] focus:outline-none"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="h-4 w-4 text-[#D97706] transition-transform duration-200 group-hover:scale-110 group-hover:text-[#F59E0B]" />
+                  <span>Claro</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-4 w-4 text-[#D97706] transition-transform duration-200 group-hover:scale-110 group-hover:text-[#F59E0B]" />
+                  <span>Escuro</span>
+                </>
+              )}
+            </button>
+
             {!isUserAdmin(user) && (
               <button
                 type="button"
                 onClick={() => navigateTo('admin')}
                 title="Acesso Restrito do Administrador"
                 aria-label="Acesso Restrito do Administrador"
-                className="flex h-10 items-center gap-1.5 rounded-lg border border-white/10 bg-[#18181b] px-3 text-xs font-semibold text-[#a1a1aa] transition-colors hover:border-[#D97706]/50 hover:text-[#ffb77d]"
+                className="group inline-flex items-center gap-1.5 py-1 px-1 font-display text-xs font-semibold text-[#dbc2b0] transition-colors hover:text-[#ffb77d] focus:outline-none"
               >
-                <Lock className="h-3.5 w-3.5 text-[#D97706]" />
-                <span className="hidden sm:inline">Admin</span>
+                <Lock className="h-4 w-4 text-[#D97706] transition-transform duration-200 group-hover:scale-110 group-hover:text-[#F59E0B]" />
+                <span>Admin</span>
               </button>
             )}
             {user && (
@@ -1023,6 +1166,7 @@ export default function CorteFinoApp() {
                 selectedBarberId={selectedBarberId}
                 selectedDate={selectedDate}
                 selectedTime={selectedTime}
+                classification={classification}
                 products={CORTEFINO_PRODUCTS}
                 selectedProductIds={selectedProductIds}
                 occupiedSlotKeys={occupiedSlotKeys}
@@ -1040,6 +1184,7 @@ export default function CorteFinoApp() {
                 onSelectBarber={setSelectedBarberId}
                 onSelectDate={setSelectedDate}
                 onSelectTime={setSelectedTime}
+                onSelectClassification={setClassification}
                 onToggleProduct={handleToggleProduct}
                 onClearAllBooking={handleClearAllBooking}
                 onUpdateContact={(n, p) => {
@@ -1050,6 +1195,7 @@ export default function CorteFinoApp() {
                   setConfirmedAppointment(null);
                   setActiveTab('pagamento');
                 }}
+                onOpenWaitlistModal={() => setShowWaitlistModal(true)}
               />
             )}
 
@@ -1084,6 +1230,7 @@ export default function CorteFinoApp() {
                 onChangeSubTab={setAdminSubTab}
                 appointments={appointments}
                 barbers={CORTEFINO_BARBERS}
+                waitlist={waitlist}
                 supplies={supplies}
                 transactions={transactions}
                 whatsappLogs={whatsappLogs}
@@ -1096,6 +1243,8 @@ export default function CorteFinoApp() {
                 driveError={driveError}
                 onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
                 onSendWhatsApp={handleSendManualWhatsApp}
+                onNotifyWaitlist={handleNotifyWaitlist}
+                onUpdateWaitlistStatus={handleUpdateWaitlistStatus}
                 onAdjustSupply={handleAdjustSupply}
                 onAddSupply={handleAddSupply}
                 onAddTransaction={handleAddTransaction}
@@ -1467,6 +1616,20 @@ export default function CorteFinoApp() {
           <span>{toastMessage}</span>
         </div>
       )}
+
+      {/* Modal de Fila de Espera */}
+      <WaitlistModal
+        isOpen={showWaitlistModal}
+        onClose={() => setShowWaitlistModal(false)}
+        barbers={CORTEFINO_BARBERS}
+        services={CORTEFINO_SERVICES}
+        defaultBarberId={selectedBarberId}
+        defaultDate={selectedDate}
+        defaultClassification={classification}
+        clientName={clientName}
+        clientPhone={clientPhone}
+        onSubmitWaitlist={handleRegisterWaitlist}
+      />
 
       {/* Explicit Confirmation Modal for Google Drive Write */}
       <DriveSyncModal

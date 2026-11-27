@@ -9,12 +9,31 @@ export type AppTab =
 export type AdminSubTab =
   | 'proximos'
   | 'historico'
+  | 'fila'
   | 'insumos'
   | 'caixa'
   | 'whatsapp'
   | 'drive';
 
 export type ServiceCategory = 'Cabelo' | 'Barba' | 'Sobrancelhas' | 'Ritual';
+
+export type CustomerClassification = 'adulto' | 'idoso' | 'crianca';
+
+export interface WaitlistRecord {
+  id: string;
+  clientName: string;
+  clientPhone: string;
+  barberId: string;
+  barberName: string;
+  serviceTitle: string;
+  classification: CustomerClassification;
+  preferredDate: string;
+  preferredPeriod: 'qualquer' | 'manha' | 'tarde' | 'noite';
+  status: 'esperando' | 'notificado' | 'atendido' | 'cancelado';
+  createdAtIso: string;
+  notifiedAtIso?: string;
+  notes?: string;
+}
 
 export type AppointmentStatus =
   | 'aguardando_sinal'
@@ -66,6 +85,7 @@ export interface AppointmentRecord {
   clientId: string;
   clientName: string;
   clientPhone: string;
+  classification?: CustomerClassification;
   barberId: string;
   barberName: string;
   serviceTitle: string;
@@ -376,16 +396,27 @@ export const INITIAL_TRANSACTIONS: CashTransaction[] = [
 ];
 
 export const TIME_SLOTS = [
+  '07:45',
   '08:00',
+  '08:45',
   '09:00',
+  '09:45',
   '10:00',
+  '10:45',
   '11:00',
+  '12:45',
   '13:00',
+  '13:45',
   '14:00',
+  '14:45',
   '15:00',
+  '15:45',
   '16:00',
+  '16:45',
   '17:00',
+  '17:45',
   '18:00',
+  '18:45',
   '19:00',
 ];
 
@@ -438,10 +469,16 @@ export function computeLoyaltyTier(stamps: number): LoyaltyTier {
 
 export function buildClientWhatsAppMessage(apt: AppointmentRecord): string {
   const addonLine = apt.addonTitle ? `\nAdicional: ${apt.addonTitle}` : '';
+  const classLabel =
+    apt.classification === 'idoso'
+      ? ' [Atendimento Prioritário - Idoso]'
+      : apt.classification === 'crianca'
+      ? ' [Atendimento Especial - Criança/Kids]'
+      : '';
   return (
     `*CorteFino Barbearia — Confirmação de Reserva*\n\n` +
     `Olá, ${apt.clientName}! Seu horário está confirmado.\n` +
-    `Código: ${apt.code}\n` +
+    `Código: ${apt.code}${classLabel}\n` +
     `Serviço: ${apt.serviceTitle}${addonLine}\n` +
     `Barbeiro: ${apt.barberName}\n` +
     `Data e Horário: ${apt.date} às ${apt.time}\n` +
@@ -453,14 +490,32 @@ export function buildClientWhatsAppMessage(apt: AppointmentRecord): string {
 
 export function buildBarberWhatsAppMessage(apt: AppointmentRecord): string {
   const addonLine = apt.addonTitle ? `\nProduto reservado: ${apt.addonTitle}` : '';
+  const classLabel =
+    apt.classification === 'idoso'
+      ? '\nClassificação: IDOSO (Atendimento Prioritário)'
+      : apt.classification === 'crianca'
+      ? '\nClassificação: CRIANÇA (Atendimento Kids Paciente)'
+      : '\nClassificação: Adulto';
   return (
     `*CorteFino Agenda — Novo Atendimento*\n\n` +
     `Barbeiro: ${apt.barberName}\n` +
     `Código: ${apt.code}\n` +
-    `Cliente: ${apt.clientName} (${apt.clientPhone})\n` +
+    `Cliente: ${apt.clientName} (${apt.clientPhone})${classLabel}\n` +
     `Serviço: ${apt.serviceTitle}${addonLine}\n` +
     `Horário: ${apt.date} às ${apt.time}\n` +
     `Status do Sinal (20%): ${formatBRL(apt.depositAmount)} confirmado.`
+  );
+}
+
+export function buildWaitlistCallWhatsAppMessage(item: WaitlistRecord, availableTimeSlot: string): string {
+  return (
+    `*CorteFino Barbearia — Vaga Aberta na Agenda!*\n\n` +
+    `Olá, ${item.clientName}! Surgiu um horário disponível na nossa cadeira:\n\n` +
+    `Barbeiro: ${item.barberName}\n` +
+    `Data: ${item.preferredDate}\n` +
+    `Horário disponível: ${availableTimeSlot}\n` +
+    `Serviço de interesse: ${item.serviceTitle}\n\n` +
+    `Você estava na nossa fila de espera. Deseja confirmar este horário agora? Responda SIM para garantirmos sua cadeira!`
   );
 }
 

@@ -10,9 +10,12 @@ import {
   Scissors,
   Sparkles,
   MessageSquare,
+  Send,
+  ExternalLink,
 } from 'lucide-react';
 import {
   BarberProfile,
+  buildWaMeLink,
   formatBRL,
   formatPhoneMask,
 } from '@/lib/types';
@@ -86,6 +89,13 @@ export default function WelcomeAccessView({
       setOtpRequested(true);
       setFormMessage(null);
       onUpdateClientInfo(cleanName, phoneInput, selectedBarber);
+
+      // Link direto e tentativa de envio automático do código para o WhatsApp cadastrado
+      const otpMessage = `*CorteFino Barbearia — Código de Acesso*\n\nOlá, ${cleanName}! Seu código de confirmação no aplicativo é: *${code}*.\n\nUtilize este código para confirmar seu acesso rápido.`;
+      const waLink = buildWaMeLink(phoneInput, otpMessage);
+      if (typeof window !== 'undefined') {
+        window.open(waLink, '_blank', 'noopener,noreferrer');
+      }
       return;
     }
 
@@ -261,7 +271,7 @@ export default function WelcomeAccessView({
             </div>
 
             {otpRequested && (
-              <div className="rounded-lg border border-[#D97706]/40 bg-[#D97706]/10 p-3.5">
+              <div className="rounded-lg border border-[#D97706]/40 bg-[#D97706]/10 p-3.5 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="otp-code"
@@ -279,8 +289,26 @@ export default function WelcomeAccessView({
                   maxLength={4}
                   value={otpInput}
                   onChange={(e) => setOtpInput(e.target.value)}
-                  className="font-mono-tabular mt-2 h-11 w-full rounded-lg border border-white/15 bg-[#131316] px-4 text-center text-base tracking-[0.4em] text-[#e4e1e6] focus:border-[#D97706] focus:outline-none"
+                  className="font-mono-tabular h-11 w-full rounded-lg border border-white/15 bg-[#131316] px-4 text-center text-base tracking-[0.4em] text-[#e4e1e6] focus:border-[#D97706] focus:outline-none"
                 />
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-[11px] text-[#a1a1aa]">
+                    Não recebeu a mensagem no WhatsApp?
+                  </span>
+                  <a
+                    href={buildWaMeLink(
+                      phoneInput,
+                      `*CorteFino Barbearia — Código de Acesso*\n\nOlá, ${nameInput.trim()}! Seu código de confirmação no aplicativo é: *${generatedOtp}*.\n\nUtilize este código para confirmar seu acesso rápido.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#D97706] hover:text-[#F59E0B] hover:underline"
+                  >
+                    <Send className="h-3 w-3" />
+                    <span>Enviar para meu WhatsApp</span>
+                    <ExternalLink className="h-3 w-3 opacity-70" />
+                  </a>
+                </div>
               </div>
             )}
           </div>

@@ -18,6 +18,8 @@ import {
   Play,
   XCircle,
   Lock,
+  BellRing,
+  Send,
 } from 'lucide-react';
 import {
   AdminSubTab,
@@ -27,9 +29,11 @@ import {
   CashTransaction,
   PaymentMethod,
   SupplyItem,
+  WaitlistRecord,
   WhatsAppLogRecord,
   buildBarberWhatsAppMessage,
   buildClientWhatsAppMessage,
+  buildWaitlistCallWhatsAppMessage,
   buildWaMeLink,
   computeLoyaltyTier,
   formatBRL,
@@ -42,6 +46,7 @@ interface AdminManagementViewProps {
   onChangeSubTab: (tab: AdminSubTab) => void;
   appointments: AppointmentRecord[];
   barbers: BarberProfile[];
+  waitlist: WaitlistRecord[];
   supplies: SupplyItem[];
   transactions: CashTransaction[];
   whatsappLogs: WhatsAppLogRecord[];
@@ -59,6 +64,11 @@ interface AdminManagementViewProps {
   onSendWhatsApp: (
     apt: AppointmentRecord,
     target: 'cliente' | 'barbeiro'
+  ) => Promise<void>;
+  onNotifyWaitlist: (waitlistId: string, availableTime: string) => Promise<void>;
+  onUpdateWaitlistStatus: (
+    waitlistId: string,
+    status: WaitlistRecord['status']
   ) => Promise<void>;
   onAdjustSupply: (supplyId: string, delta: number) => Promise<void>;
   onAddSupply: (item: {
@@ -92,6 +102,7 @@ export default function AdminManagementView({
   onChangeSubTab,
   appointments,
   barbers,
+  waitlist = [],
   supplies,
   transactions,
   whatsappLogs,
@@ -104,6 +115,8 @@ export default function AdminManagementView({
   driveError,
   onUpdateAppointmentStatus,
   onSendWhatsApp,
+  onNotifyWaitlist,
+  onUpdateWaitlistStatus,
   onAdjustSupply,
   onAddSupply,
   onAddTransaction,
@@ -216,6 +229,12 @@ export default function AdminManagementView({
       label: 'Histórico',
       count: historyAppointments.length,
       icon: <History className="h-4 w-4" />,
+    },
+    {
+      id: 'fila',
+      label: 'Fila de Espera',
+      count: waitlist.filter((w) => w.status === 'esperando').length,
+      icon: <BellRing className="h-4 w-4" />,
     },
     {
       id: 'insumos',
@@ -368,10 +387,22 @@ export default function AdminManagementView({
 
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <h3 className="font-display text-base font-bold text-[#e4e1e6]">
-                            {apt.serviceTitle}
-                            {apt.addonTitle ? ` + ${apt.addonTitle}` : ''}
-                          </h3>
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-display text-base font-bold text-[#e4e1e6]">
+                              {apt.serviceTitle}
+                              {apt.addonTitle ? ` + ${apt.addonTitle}` : ''}
+                            </h3>
+                            {apt.classification === 'idoso' && (
+                              <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-400 uppercase">
+                                Idoso (Prioritário)
+                              </span>
+                            )}
+                            {apt.classification === 'crianca' && (
+                              <span className="rounded bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-400 uppercase">
+                                Criança / Kids
+                              </span>
+                            )}
+                          </div>
                           <p className="mt-0.5 text-xs text-[#a1a1aa]">
                             Cliente: <strong className="text-[#e4e1e6]">{apt.clientName}</strong> ·{' '}
                             <span className="font-mono-tabular">{apt.clientPhone}</span>
@@ -537,6 +568,138 @@ export default function AdminManagementView({
                   )}
                 </article>
               ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB FILA: Fila de Espera com Notificação de Vaga Aberta */}
+      {activeSubTab === 'fila' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-display text-lg font-semibold text-[#e4e1e6]">
+                Fila de Espera (Vagas Abertas)
+              </h2>
+              <p className="text-xs text-[#a1a1aa]">
+                Clientes aguardando liberação de horários. Chame o cliente pelo WhatsApp para preencher a vaga.
+              </p>
+            </div>
+            <span className="font-mono-tabular text-xs text-[#ffb77d]">
+              {waitlist.length} na fila
+            </span>
+          </div>
+
+          {waitlist.length === 0 ? (
+            <div className="rounded-xl border border-white/8 bg-[#18181b] p-10 text-center">
+              <BellRing className="mx-auto h-8 w-8 text-[#71717a]" />
+              <p className="mt-3 font-display text-base font-semibold text-[#e4e1e6]">
+                Nenhum cliente na fila de espera no momento
+              </p>
+              <p className="mt-1 text-xs text-[#a1a1aa]">
+                Quando clientes se cadastrarem pela agenda ou você registrar desistências, eles aparecerão aqui.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {waitlist.map((item) => {
+                const callMsg = buildWaitlistCallWhatsAppMessage(item, 'Horário Liberado');
+                const waUrl = buildWaMeLink(item.clientPhone, callMsg);
+
+                return (
+                  <article
+                    key={item.id}
+                    className="flex flex-col justify-between gap-4 rounded-xl border border-white/8 bg-[#18181b] p-5"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-mono-tabular font-semibold text-[#dbc2b0]">
+                          Data: {item.preferredDate} · {item.preferredPeriod}
+                        </span>
+                        <span
+                          className={`rounded px-2 py-0.5 font-bold uppercase text-[10px] ${
+                            item.status === 'esperando'
+                              ? 'bg-amber-500/20 text-amber-400'
+                              : item.status === 'notificado'
+                              ? 'bg-blue-500/20 text-blue-400'
+                              : item.status === 'atendido'
+                              ? 'bg-green-500/20 text-green-400'
+                              : 'bg-zinc-500/20 text-zinc-400'
+                          }`}
+                        >
+                          {item.status}
+                        </span>
+                      </div>
+
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-display text-base font-bold text-[#e4e1e6]">
+                              {item.clientName}
+                            </h3>
+                            {item.classification === 'idoso' && (
+                              <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-400 uppercase">
+                                Idoso
+                              </span>
+                            )}
+                            {item.classification === 'crianca' && (
+                              <span className="rounded bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-400 uppercase">
+                                Criança
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-xs text-[#a1a1aa]">
+                            WhatsApp: <span className="font-mono-tabular text-[#dbc2b0]">{item.clientPhone}</span>
+                          </p>
+                          <p className="text-xs text-[#a1a1aa]">
+                            Serviço: <strong className="text-[#e4e1e6]">{item.serviceTitle}</strong> · Barbeiro: {item.barberName}
+                          </p>
+                          {item.notes && (
+                            <p className="mt-1 text-xs italic text-[#dbc2b0]">
+                              &quot;{item.notes}&quot;
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 border-t border-white/8 pt-3">
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => onNotifyWaitlist(item.id, 'Horário Liberado')}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-[#131316] transition-colors hover:bg-[#F59E0B]"
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        <span>Chamar para Vaga Aberta</span>
+                      </a>
+
+                      {item.status !== 'atendido' && (
+                        <button
+                          type="button"
+                          onClick={() => onUpdateWaitlistStatus(item.id, 'atendido')}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs font-medium text-[#dbc2b0] hover:text-white"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
+                          <span>Marcar Atendido</span>
+                        </button>
+                      )}
+
+                      {item.status !== 'cancelado' && (
+                        <button
+                          type="button"
+                          onClick={() => onUpdateWaitlistStatus(item.id, 'cancelado')}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs font-medium text-[#a1a1aa] hover:text-rose-400"
+                        >
+                          <XCircle className="h-3.5 w-3.5" />
+                          <span>Remover</span>
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
         </div>

@@ -83,7 +83,11 @@ export default function DriveSyncModal({
             </li>
             <li className="flex items-center gap-2.5">
               <FileSpreadsheet className="h-4 w-4 shrink-0 text-[#ffb77d]" />
-              <span>03_Relatorio_Operacional_Caixa.csv — Planilha financeira e agenda</span>
+              <span>03_Planilha_Consolidada_Geral.csv — Planilha geral financeira e agenda</span>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <FileSpreadsheet className="h-4 w-4 shrink-0 text-[#22c55e]" />
+              <span>Planilhas Diárias Google Sheets — Armazenadas por dia de serviço (ex: 2026-11-27)</span>
             </li>
           </ul>
         </div>
@@ -106,7 +110,7 @@ export default function DriveSyncModal({
             type="button"
             onClick={onConfirm}
             disabled={isSyncing}
-            className="h-11 rounded-lg bg-[#D97706] px-5 text-sm font-semibold text-[#131316] transition-colors hover:bg-[#F59E0B] disabled:opacity-50"
+            className="h-11 rounded-lg bg-[#D97706] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#F59E0B] disabled:opacity-50"
           >
             {isSyncing ? 'Salvando no Drive...' : 'Confirmar e Salvar no Drive'}
           </button>

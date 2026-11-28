@@ -289,9 +289,9 @@ export default function WaitlistModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#D97706] font-bold text-xs text-[#131316] transition-colors hover:bg-[#F59E0B] disabled:opacity-50"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#D97706] font-bold text-xs text-white transition-colors hover:bg-[#F59E0B] disabled:opacity-50"
             >
-              <BellRing className="h-4 w-4" />
+              <BellRing className="h-4 w-4 text-white" />
               <span>{isSubmitting ? 'Cadastrando...' : 'Cadastrar na Fila de Espera'}</span>
             </button>
           </form>

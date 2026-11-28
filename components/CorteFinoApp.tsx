@@ -835,6 +835,23 @@ export default function CorteFinoApp() {
     showToast(`Insumo "${item.name}" adicionado ao estoque.`);
   };
 
+  const handleDeleteSupply = async (supplyId: string) => {
+    const target = supplies.find((s) => s.id === supplyId);
+    if (!target) return;
+
+    setSupplies((prev) => prev.filter((s) => s.id !== supplyId));
+
+    if (user && isUserAdmin(user) && hasActiveFirebaseAuth()) {
+      try {
+        const { deleteDoc } = await import('firebase/firestore');
+        await deleteDoc(doc(db, 'supplies', supplyId));
+      } catch (err) {
+        console.warn('Erro ao remover insumo no Firestore:', err);
+      }
+    }
+    showToast(`Insumo "${target.name}" removido com sucesso.`);
+  };
+
   const handleRegisterWaitlist = async (entry: {
     clientName: string;
     clientPhone: string;
@@ -1246,6 +1263,7 @@ export default function CorteFinoApp() {
                 onNotifyWaitlist={handleNotifyWaitlist}
                 onUpdateWaitlistStatus={handleUpdateWaitlistStatus}
                 onAdjustSupply={handleAdjustSupply}
+                onDeleteSupply={handleDeleteSupply}
                 onAddSupply={handleAddSupply}
                 onAddTransaction={handleAddTransaction}
                 onGoogleLogin={handleGoogleLogin}
@@ -1582,9 +1600,9 @@ export default function CorteFinoApp() {
                     setIsDrawerOpen(false);
                     handleOpenDriveSyncModal();
                   }}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-[#131316] hover:bg-[#F59E0B]"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F59E0B]"
                 >
-                  <FolderUp className="h-4 w-4" />
+                  <FolderUp className="h-4 w-4 text-white" />
                   <span>Salvar no Google Drive</span>
                 </button>
                 {user && (

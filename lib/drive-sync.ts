@@ -185,12 +185,13 @@ export function buildAntigravityHandoffMarkdown(payload: DriveSyncPayload): stri
 `;
 }
 
-export function buildOperationalCsv(payload: DriveSyncPayload): string {
+export function buildOperationalCsv(payload: DriveSyncPayload, specificDate?: string): string {
   const header = [
     'Codigo',
     'Data',
     'Horario',
     'Cliente',
+    'Classificacao',
     'Telefone',
     'Barbeiro',
     'Servico',
@@ -204,12 +205,17 @@ export function buildOperationalCsv(payload: DriveSyncPayload): string {
     'WhatsApp_Barbeiro',
   ].join(',');
 
-  const rows = payload.appointments.map((a) =>
+  const filteredAppointments = specificDate
+    ? payload.appointments.filter((a) => a.date === specificDate)
+    : payload.appointments;
+
+  const rows = filteredAppointments.map((a) =>
     [
       a.code,
       a.date,
       a.time,
       `"${a.clientName.replace(/"/g, '""')}"`,
+      a.classification ? `"${a.classification}"` : '"adulto"',
       a.clientPhone,
       `"${a.barberName.replace(/"/g, '""')}"`,
       `"${a.serviceTitle.replace(/"/g, '""')}"`,
@@ -253,9 +259,12 @@ export async function syncCorteFinoStructureToDrive(
   );
 
   const handoffMd = buildAntigravityHandoffMarkdown(payload);
-  const csvContent = buildOperationalCsv(payload);
+  const generalCsv = buildOperationalCsv(payload);
 
-  const files = await Promise.all([
+  // Group appointments by service date for daily Google Sheets
+  const uniqueDates = Array.from(new Set(payload.appointments.map((a) => a.date))).sort();
+
+  const baseFilesPromises = [
     upsertMultipartFile(
       token,
       folder.id,
@@ -273,11 +282,26 @@ export async function syncCorteFinoStructureToDrive(
     upsertMultipartFile(
       token,
       folder.id,
-      '03_Relatorio_Operacional_Caixa.csv',
+      '03_Planilha_Consolidada_Geral.csv',
       'text/csv',
-      csvContent
+      generalCsv
     ),
-  ]);
+  ];
+
+  // Create or update daily service sheets
+  const dailyFilesPromises = uniqueDates.map((dateStr) => {
+    const dailyCsv = buildOperationalCsv(payload, dateStr);
+    const fileName = `Planilha_Diaria_Servicos_${dateStr}.csv`;
+    return upsertMultipartFile(
+      token,
+      folder.id,
+      fileName,
+      'text/csv',
+      dailyCsv
+    );
+  });
+
+  const files = await Promise.all([...baseFilesPromises, ...dailyFilesPromises]);
 
   return {
     folderId: folder.id,

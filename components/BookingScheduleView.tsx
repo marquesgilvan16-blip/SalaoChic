@@ -502,7 +502,7 @@ export default function BookingScheduleView({
                   onSelectBarber('');
                   setActiveStep(2);
                 }}
-                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-[#131316] transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 LIMPAR
               </button>
@@ -630,7 +630,7 @@ export default function BookingScheduleView({
                   onSelectTime('');
                   setActiveStep(4);
                 }}
-                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-[#131316] transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 LIMPAR
               </button>
@@ -685,7 +685,7 @@ export default function BookingScheduleView({
                 <button
                   type="button"
                   onClick={onOpenWaitlistModal}
-                  className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3 text-xs font-bold text-[#131316] transition-colors hover:bg-[#F59E0B]"
+                  className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3 text-xs font-bold text-white transition-colors hover:bg-[#F59E0B]"
                 >
                   Entrar na Fila de Espera
                 </button>
@@ -721,7 +721,7 @@ export default function BookingScheduleView({
                   selectedProductIds.forEach((id) => onToggleProduct(id));
                   setActiveStep(5);
                 }}
-                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-[#131316] transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 LIMPAR
               </button>
@@ -982,10 +982,10 @@ export default function BookingScheduleView({
               type="button"
               disabled={!canProceed}
               onClick={onProceedToPayment}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#D97706] px-5 text-sm font-bold text-[#131316] transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#D97706] px-5 text-sm font-bold text-white transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <span>Confirmar e Ir para Pagamento</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 text-white" />
             </button>
           </div>
         </div>

@@ -20,6 +20,7 @@ import {
   Lock,
   BellRing,
   Send,
+  Trash2,
 } from 'lucide-react';
 import {
   AdminSubTab,
@@ -71,6 +72,7 @@ interface AdminManagementViewProps {
     status: WaitlistRecord['status']
   ) => Promise<void>;
   onAdjustSupply: (supplyId: string, delta: number) => Promise<void>;
+  onDeleteSupply?: (supplyId: string) => Promise<void>;
   onAddSupply: (item: {
     name: string;
     category: string;
@@ -118,6 +120,7 @@ export default function AdminManagementView({
   onNotifyWaitlist,
   onUpdateWaitlistStatus,
   onAdjustSupply,
+  onDeleteSupply,
   onAddSupply,
   onAddTransaction,
   onGoogleLogin,
@@ -310,9 +313,9 @@ export default function AdminManagementView({
           <button
             type="button"
             onClick={onOpenDriveSyncModal}
-            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-[#131316] transition-colors hover:bg-[#F59E0B] whitespace-nowrap"
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-white transition-colors hover:bg-[#F59E0B] whitespace-nowrap shadow-sm"
           >
-            <FolderUp className="h-4 w-4" />
+            <FolderUp className="h-4 w-4 text-white" />
             <span>Salvar no Drive</span>
           </button>
         </div>
@@ -376,13 +379,36 @@ export default function AdminManagementView({
                     className="flex flex-col justify-between gap-4 rounded-xl border border-white/8 bg-[#18181b] p-5"
                   >
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2 text-xs text-[#a1a1aa]">
-                        <span className="font-mono-tabular font-semibold text-[#dbc2b0]">
-                          {apt.code} · {apt.date} · {apt.time}
-                        </span>
-                        <span className="font-semibold text-[#ffb77d]">
-                          {STATUS_LABELS[apt.status]}
-                        </span>
+                      <div className="flex items-center justify-between gap-2 border-b border-white/8 pb-2 text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono-tabular text-xs text-[#a1a1aa]">
+                            {apt.code} · {apt.date}
+                          </span>
+                          <span className={`font-mono-tabular text-[14.5px] font-extrabold px-2 py-0.5 rounded transition-colors ${
+                            apt.status === 'em_atendimento'
+                              ? 'bg-[#D97706] text-black shadow-[0_0_12px_rgba(217,119,6,0.6)]'
+                              : 'bg-white/10 text-[#ffb77d]'
+                          }`}>
+                            {apt.time}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className={`text-xs font-semibold px-2 py-0.5 rounded ${
+                            apt.status === 'aguardando_sinal'
+                              ? 'bg-amber-500/20 text-amber-400 font-bold'
+                              : 'text-[#a1a1aa]'
+                          }`}>
+                            Pendente
+                          </span>
+                          <span className="text-[#71717a]">·</span>
+                          <span className={`text-xs font-semibold px-2 py-0.5 rounded ${
+                            apt.status === 'concluido'
+                              ? 'bg-emerald-500/20 text-emerald-400 font-bold'
+                              : 'text-[#a1a1aa]'
+                          }`}>
+                            Concluído
+                          </span>
+                        </div>
                       </div>
 
                       <div className="flex items-start justify-between gap-3">
@@ -423,80 +449,96 @@ export default function AdminManagementView({
                       </div>
                     </div>
 
-                    {/* Workflow Action Buttons */}
+                    {/* Workflow Action Buttons na ordem exata solicitada: Iniciar Cadeira, Concluído, Pendente, Cancelado, Cliente e Barbeiro */}
                     <div className="space-y-2.5 border-t border-white/8 pt-3.5">
-                      <div className="flex flex-wrap gap-2">
-                        {apt.status === 'aguardando_sinal' && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateAppointmentStatus(apt.id, 'confirmado')
-                            }
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#D97706] px-3 text-xs font-bold text-[#131316] hover:bg-[#F59E0B]"
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            <span>Confirmar Sinal</span>
-                          </button>
-                        )}
-                        {apt.status === 'confirmado' && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateAppointmentStatus(apt.id, 'em_atendimento')
-                            }
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#D97706] px-3 text-xs font-bold text-[#131316] hover:bg-[#F59E0B]"
-                          >
-                            <Play className="h-3.5 w-3.5" />
-                            <span>Iniciar Cadeira</span>
-                          </button>
-                        )}
-                        {(apt.status === 'confirmado' ||
-                          apt.status === 'em_atendimento') && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onUpdateAppointmentStatus(apt.id, 'concluido')
-                            }
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#D97706]/50 bg-[#D97706]/15 px-3 text-xs font-semibold text-[#ffb77d] hover:bg-[#D97706]/25"
-                          >
-                            <Sparkles className="h-3.5 w-3.5" />
-                            <span>Concluir + Creditar Selo & Quitar Saldo</span>
-                          </button>
-                        )}
+                      <div className="flex flex-wrap items-center gap-2">
+                        {/* 1. Iniciar Cadeira */}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateAppointmentStatus(apt.id, 'em_atendimento')
+                          }
+                          className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-all ${
+                            apt.status === 'em_atendimento'
+                              ? 'bg-[#D97706] text-white shadow-[0_0_12px_rgba(217,119,6,0.6)]'
+                              : 'bg-[#D97706] text-white hover:bg-[#F59E0B]'
+                          }`}
+                        >
+                          <Play className="h-3.5 w-3.5 text-white" />
+                          <span>Iniciar Cadeira</span>
+                        </button>
+
+                        {/* 2. Concluído */}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateAppointmentStatus(apt.id, 'concluido')
+                          }
+                          className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-all ${
+                            apt.status === 'concluido'
+                              ? 'bg-emerald-600 text-white shadow-[0_0_12px_rgba(16,185,129,0.5)]'
+                              : 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25'
+                          }`}
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          <span>Concluído</span>
+                        </button>
+
+                        {/* 3. Pendente */}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateAppointmentStatus(apt.id, 'aguardando_sinal')
+                          }
+                          className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-all ${
+                            apt.status === 'aguardando_sinal'
+                              ? 'bg-amber-600 text-white shadow-[0_0_12px_rgba(217,119,6,0.5)]'
+                              : 'border border-amber-500/40 bg-amber-500/15 text-amber-400 hover:bg-amber-500/25'
+                          }`}
+                        >
+                          <CalendarClock className="h-3.5 w-3.5" />
+                          <span>Pendente</span>
+                        </button>
+
+                        {/* 4. Cancelado */}
                         <button
                           type="button"
                           onClick={() =>
                             onUpdateAppointmentStatus(apt.id, 'cancelado')
                           }
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs font-medium text-[#a1a1aa] hover:text-[#ffb4ab]"
+                          className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-all ${
+                            apt.status === 'cancelado'
+                              ? 'bg-rose-600 text-white'
+                              : 'border border-white/10 bg-[#131316] text-[#a1a1aa] hover:border-rose-500/40 hover:text-rose-400'
+                          }`}
                         >
                           <XCircle className="h-3.5 w-3.5" />
-                          <span>Cancelar</span>
+                          <span>Cancelado</span>
                         </button>
-                      </div>
 
-                      {/* WhatsApp Triggers */}
-                      <div className="flex flex-wrap gap-2">
+                        {/* 5. Cliente (WhatsApp) */}
                         <a
                           href={clientWaUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => onSendWhatsApp(apt, 'cliente')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs font-medium text-[#dbc2b0] hover:border-[#D97706]/45 hover:text-[#ffb77d]"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs font-semibold text-[#dbc2b0] transition-colors hover:border-[#D97706]/50 hover:text-[#ffb77d]"
                         >
                           <MessageSquare className="h-3.5 w-3.5 text-[#D97706]" />
-                          <span>WhatsApp Cliente</span>
+                          <span>Cliente</span>
                           <ExternalLink className="h-3 w-3 opacity-70" />
                         </a>
+
+                        {/* 6. Barbeiro (WhatsApp) */}
                         <a
                           href={barberWaUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => onSendWhatsApp(apt, 'barbeiro')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs font-medium text-[#dbc2b0] hover:border-[#D97706]/45 hover:text-[#ffb77d]"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs font-semibold text-[#dbc2b0] transition-colors hover:border-[#D97706]/50 hover:text-[#ffb77d]"
                         >
                           <MessageSquare className="h-3.5 w-3.5 text-[#D97706]" />
-                          <span>WhatsApp Barbeiro</span>
+                          <span>Barbeiro</span>
                           <ExternalLink className="h-3 w-3 opacity-70" />
                         </a>
                       </div>
@@ -720,9 +762,9 @@ export default function AdminManagementView({
             <button
               type="button"
               onClick={() => setShowNewSupply((v) => !v)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-[#131316] hover:bg-[#F59E0B]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F59E0B]"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4 text-white" />
               <span>Novo Insumo</span>
             </button>
           </div>
@@ -770,7 +812,7 @@ export default function AdminManagementView({
               />
               <button
                 type="submit"
-                className="h-10 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-[#131316] hover:bg-[#F59E0B]"
+                className="h-10 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F59E0B]"
               >
                 Salvar Item
               </button>
@@ -815,6 +857,25 @@ export default function AdminManagementView({
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center justify-end gap-1.5">
+                          {/* Ícone de Lixeira no mesmo alinhamento antes dos sinais de - e + */}
+                          {onDeleteSupply && (
+                            <button
+                              type="button"
+                              aria-label={`Excluir ${item.name}`}
+                              title={`Excluir insumo ${item.name}`}
+                              onClick={() => {
+                                if (
+                                  typeof window === 'undefined' ||
+                                  window.confirm(`Deseja realmente excluir o insumo "${item.name}"?`)
+                                ) {
+                                  onDeleteSupply(item.id);
+                                }
+                              }}
+                              className="mr-1 flex h-8 w-8 items-center justify-center rounded-md border border-white/10 bg-[#131316] text-[#a1a1aa] transition-colors hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-400"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                           <button
                             type="button"
                             aria-label={`Diminuir ${item.name}`}
@@ -879,9 +940,9 @@ export default function AdminManagementView({
             <button
               type="button"
               onClick={() => setShowNewTx((v) => !v)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-[#131316] hover:bg-[#F59E0B]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F59E0B]"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4 text-white" />
               <span>Lançar Movimentação</span>
             </button>
           </div>
@@ -926,7 +987,7 @@ export default function AdminManagementView({
               />
               <button
                 type="submit"
-                className="h-10 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-[#131316] hover:bg-[#F59E0B]"
+                className="h-10 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F59E0B]"
               >
                 Registrar
               </button>
@@ -1113,9 +1174,9 @@ export default function AdminManagementView({
                 <button
                   type="button"
                   onClick={onOpenDriveSyncModal}
-                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#D97706] px-5 text-sm font-bold text-[#131316] hover:bg-[#F59E0B]"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#D97706] px-5 text-sm font-bold text-white shadow-sm hover:bg-[#F59E0B]"
                 >
-                  <FolderUp className="h-4 w-4" />
+                  <FolderUp className="h-4 w-4 text-white" />
                   <span>Salvar Estrutura em {DRIVE_FOLDER_NAME}</span>
                 </button>
 

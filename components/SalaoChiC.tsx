@@ -37,9 +37,9 @@ import {
   AppTab,
   AppointmentRecord,
   AppointmentStatus,
-  CORTEFINO_BARBERS,
-  CORTEFINO_PRODUCTS,
-  CORTEFINO_SERVICES,
+  SalãoChic_BARBERS,
+  SalãoChic_PRODUCTS,
+  SalãoChic_SERVICES,
   CashTransaction,
   CustomerClassification,
   INITIAL_APPOINTMENTS,
@@ -81,7 +81,7 @@ import DriveSyncModal from './DriveSyncModal';
 import WaitlistModal from './WaitlistModal';
 
 interface WhatsAppDispatchSummary {
-  role: 'cliente' | 'barbeiro';
+  role: 'cliente' | 'cabeleireira';
   recipientName: string;
   phone: string;
   waMeUrl: string;
@@ -107,7 +107,7 @@ export default function CorteFinoApp() {
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [focusedServiceId, setFocusedServiceId] = useState<string>('');
   const [selectedBarberId, setSelectedBarberId] = useState<string>(
-    CORTEFINO_BARBERS[0].id
+    SalãoChic_BARBERS[0].id
   );
   const [selectedDate, setSelectedDate] = useState<string>(
     getUpcomingDays(0)[0].iso
@@ -145,7 +145,7 @@ export default function CorteFinoApp() {
     WhatsAppDispatchSummary[]
   >([]);
 
-  // Operational stores (seeded with CorteFino demo data, synced with Firestore when signed in)
+  // Operational stores (seeded with SalãoChic demo data, synced with Firestore when signed in)
   const [appointments, setAppointments] =
     useState<AppointmentRecord[]>(INITIAL_APPOINTMENTS);
   const [supplies, setSupplies] = useState<SupplyItem[]>(INITIAL_SUPPLIES);
@@ -185,17 +185,17 @@ export default function CorteFinoApp() {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
-        const savedApts = window.localStorage.getItem('cortefino_apts_v1');
+        const savedApts = window.localStorage.getItem('SalãoChic_apts_v1');
         if (savedApts) setAppointments(JSON.parse(savedApts));
-        const savedSups = window.localStorage.getItem('cortefino_sups_v1');
+        const savedSups = window.localStorage.getItem('SalãoChic_sups_v1');
         if (savedSups) setSupplies(JSON.parse(savedSups));
-        const savedTxs = window.localStorage.getItem('cortefino_txs_v1');
+        const savedTxs = window.localStorage.getItem('SalãoChic_txs_v1');
         if (savedTxs) setTransactions(JSON.parse(savedTxs));
-        const savedStamps = window.localStorage.getItem('cortefino_stamps_v1');
+        const savedStamps = window.localStorage.getItem('SalãoChic_stamps_v1');
         if (savedStamps) setUserStamps(Number(savedStamps) || 3);
-        const savedWaitlist = window.localStorage.getItem('cortefino_waitlist_v1');
+        const savedWaitlist = window.localStorage.getItem('SalãoChic_waitlist_v1');
         if (savedWaitlist) setWaitlist(JSON.parse(savedWaitlist));
-        const savedTheme = window.localStorage.getItem('cortefino_theme_v1');
+        const savedTheme = window.localStorage.getItem('SalãoChic_theme_v1');
         if (savedTheme === 'light' || savedTheme === 'dark') {
           setTheme(savedTheme);
           if (savedTheme === 'light') {
@@ -231,7 +231,7 @@ export default function CorteFinoApp() {
           if (!snap.exists()) {
             await setDoc(userRef, {
               uid: firebaseUser.uid,
-              displayName: firebaseUser.displayName || 'Cliente CorteFino',
+              displayName: firebaseUser.displayName || 'Cliente SalãoChic',
               role: 'client',
               stamps: 0,
               tier: 'Bronze',
@@ -260,12 +260,12 @@ export default function CorteFinoApp() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      window.localStorage.setItem('cortefino_apts_v1', JSON.stringify(appointments));
-      window.localStorage.setItem('cortefino_sups_v1', JSON.stringify(supplies));
-      window.localStorage.setItem('cortefino_txs_v1', JSON.stringify(transactions));
-      window.localStorage.setItem('cortefino_stamps_v1', String(userStamps));
-      window.localStorage.setItem('cortefino_waitlist_v1', JSON.stringify(waitlist));
-      window.localStorage.setItem('cortefino_theme_v1', theme);
+      window.localStorage.setItem('SalãoChic_apts_v1', JSON.stringify(appointments));
+      window.localStorage.setItem('SalãoChic_sups_v1', JSON.stringify(supplies));
+      window.localStorage.setItem('SalãoChic_txs_v1', JSON.stringify(transactions));
+      window.localStorage.setItem('SalãoChic_stamps_v1', String(userStamps));
+      window.localStorage.setItem('SalãoChic_waitlist_v1', JSON.stringify(waitlist));
+      window.localStorage.setItem('SalãoChic_theme_v1', theme);
     } catch {
       // ignore storage errors
     }
@@ -412,19 +412,19 @@ export default function CorteFinoApp() {
 
   const selectedServices = useMemo(
     () =>
-      CORTEFINO_SERVICES.filter((s) => selectedServiceIds.includes(s.id)),
+      SalãoChic_SERVICES.filter((s) => selectedServiceIds.includes(s.id)),
     [selectedServiceIds]
   );
 
   const selectedAddons = useMemo(
-    () => CORTEFINO_PRODUCTS.filter((p) => selectedProductIds.includes(p.id)),
+    () => SalãoChic_PRODUCTS.filter((p) => selectedProductIds.includes(p.id)),
     [selectedProductIds]
   );
 
   const activeBarber = useMemo(
     () =>
-      CORTEFINO_BARBERS.find((b) => b.id === selectedBarberId) ||
-      CORTEFINO_BARBERS[0],
+      SalãoChic_BARBERS.find((b) => b.id === selectedBarberId) ||
+      SalãoChic_BARBERS[0],
     [selectedBarberId]
   );
 
@@ -481,9 +481,9 @@ export default function CorteFinoApp() {
 
   const dispatchWhatsApp = async (
     apt: AppointmentRecord,
-    target: 'cliente' | 'barbeiro' | 'ambos'
+    target: 'cliente' | 'cabeleireira' | 'ambos'
   ) => {
-    const barberObj = CORTEFINO_BARBERS.find((b) => b.id === apt.barberId);
+    const barberObj = SalãoChic_BARBERS.find((b) => b.id === apt.barberId);
     const res = await fetch('/api/whatsapp/notify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -496,7 +496,7 @@ export default function CorteFinoApp() {
     if (!res.ok) return [];
     const data = (await res.json()) as {
       dispatches: {
-        role: 'cliente' | 'barbeiro';
+        role: 'cliente' | 'cabeleireira';
         recipientName: string;
         phone: string;
         message: string;
@@ -566,7 +566,7 @@ export default function CorteFinoApp() {
         id: aptId,
         code,
         clientId: clientUid,
-        clientName: clientName.trim() || 'Cliente CorteFino',
+        clientName: clientName.trim() || 'Cliente SalãoChic',
         clientPhone: clientPhone.trim() || '(11) 99999-9999',
         classification,
         barberId: activeBarber.id,
@@ -748,9 +748,9 @@ export default function CorteFinoApp() {
 
   const handleSendManualWhatsApp = async (
     apt: AppointmentRecord,
-    target: 'cliente' | 'barbeiro'
+    target: 'cliente' | 'cabeleireira'
   ) => {
-    const barberObj = CORTEFINO_BARBERS.find((b) => b.id === apt.barberId);
+    const barberObj = SalãoChic_BARBERS.find((b) => b.id === apt.barberId);
     const phone =
       target === 'cliente'
         ? apt.clientPhone
@@ -994,13 +994,13 @@ export default function CorteFinoApp() {
 
     try {
       const result = await syncCorteFinoStructureToDrive(token, {
-        services: CORTEFINO_SERVICES,
-        barbers: CORTEFINO_BARBERS,
+        services: SalãoChic_SERVICES,
+        barbers: SalãoChic_BARBERS,
         appointments,
         supplies,
         transactions,
         whatsappLogs,
-        userEmail: user?.email || 'cliente@cortefino.com.br',
+        userEmail: user?.email || 'cliente@SalãoChic.com.br',
         userStamps,
       });
       setDriveSyncResult(result);
@@ -1031,30 +1031,46 @@ export default function CorteFinoApp() {
       : []),
   ];
 
+  const handleLogout = async () => {
+    try {
+      await logoutFirebase();
+    } catch {
+      // ignore if not signed in
+    }
+    setUser(null);
+    setDriveToken(null);
+    setClientName('');
+    setClientPhone('');
+    setSelectedServiceIds([]);
+    setSelectedBarberId('');
+    setIsDrawerOpen(false);
+    navigateTo('inicio');
+  };
+
   return (
-    <div className="min-h-screen bg-[#131316] text-[#e4e1e6] flex flex-col">
-      {/* Top Bar Contract (3 clean zones, gap-8, single-line controls) */}
-      <header className="sticky top-0 z-30 border-b border-white/8 bg-[#131316]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#0F172A] text-[#e2e8f0] flex flex-col">
+      {/* Top Bar Contract (3 clean zones, responsive gap, single-line controls) */}
+      <header className="sticky top-0 z-30 border-b border-white/8 bg-[#0F172A]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 px-2.5 sm:gap-3 sm:px-6 lg:px-8">
           {/* Zone 1: Hamburger Menu Trigger + Single-element Brand Wordmark */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={() => setIsDrawerOpen(true)}
               aria-label="Abrir menu principal"
               aria-expanded={isDrawerOpen}
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#18181b] text-[#e4e1e6] transition-colors hover:border-[#D97706]/50 hover:text-[#ffb77d]"
+              className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-white/10 bg-[#3F465C] text-[#e2e8f0] transition-colors hover:border-[#EC4899]/50 hover:text-[#f472b6]"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
 
             <button
               type="button"
               onClick={() => navigateTo('inicio')}
-              className="flex items-center gap-2 font-display text-lg font-bold tracking-tight text-[#ffb77d] whitespace-nowrap shrink-0"
+              className="flex items-center gap-1.5 sm:gap-2 font-display text-sm sm:text-lg font-bold tracking-tight text-[#f472b6] whitespace-nowrap shrink-0"
             >
-              <Scissors className="h-5 w-5 text-[#D97706]" />
-              <span>CorteFino</span>
+              <Scissors className="h-4 w-4 sm:h-5 sm:w-5 text-[#EC4899]" />
+              <span>SalãoChic</span>
             </button>
           </div>
 
@@ -1069,13 +1085,13 @@ export default function CorteFinoApp() {
                   onClick={() => setActiveTab(item.id)}
                   className={`relative py-1 font-display text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'text-[#ffb77d]'
-                      : 'text-[#a1a1aa] hover:text-[#e4e1e6]'
+                      ? 'text-[#f472b6]'
+                      : 'text-[#94a3b8] hover:text-[#e2e8f0]'
                   }`}
                 >
                   {item.label}
                   {active && (
-                    <span className="absolute inset-x-0 -bottom-[19px] h-0.5 bg-[#D97706]" />
+                    <span className="absolute inset-x-0 -bottom-[19px] h-0.5 bg-[#EC4899]" />
                   )}
                 </button>
               );
@@ -1083,23 +1099,23 @@ export default function CorteFinoApp() {
           </nav>
 
           {/* Zone 3: Account action & Theme toggle */}
-          <div className="flex items-center gap-3 shrink-0">
-            {/* Botão Modo Claro / Modo Escuro (Apenas Ícone e Texto, sem caixa/borda, identidade visual) */}
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            {/* Botão Modo Claro / Modo Escuro */}
             <button
               type="button"
               onClick={toggleTheme}
               title={theme === 'dark' ? 'Ativar Modo Claro' : 'Ativar Modo Escuro'}
               aria-label={theme === 'dark' ? 'Ativar Modo Claro' : 'Ativar Modo Escuro'}
-              className="group inline-flex items-center gap-1.5 py-1 px-1 font-display text-xs font-semibold text-[#dbc2b0] transition-colors hover:text-[#ffb77d] focus:outline-none"
+              className="group inline-flex items-center gap-1 py-1 px-1 font-display text-[11px] sm:text-xs font-semibold text-[#cbd5e1] transition-colors hover:text-[#f472b6] focus:outline-none whitespace-nowrap"
             >
               {theme === 'dark' ? (
                 <>
-                  <Sun className="h-4 w-4 text-[#D97706] transition-transform duration-200 group-hover:scale-110 group-hover:text-[#F59E0B]" />
+                  <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#EC4899] transition-transform duration-200 group-hover:scale-110 group-hover:text-[#F472B6]" />
                   <span>Claro</span>
                 </>
               ) : (
                 <>
-                  <Moon className="h-4 w-4 text-[#D97706] transition-transform duration-200 group-hover:scale-110 group-hover:text-[#F59E0B]" />
+                  <Moon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#EC4899] transition-transform duration-200 group-hover:scale-110 group-hover:text-[#F472B6]" />
                   <span>Escuro</span>
                 </>
               )}
@@ -1111,23 +1127,23 @@ export default function CorteFinoApp() {
                 onClick={() => navigateTo('admin')}
                 title="Acesso Restrito do Administrador"
                 aria-label="Acesso Restrito do Administrador"
-                className="group inline-flex items-center gap-1.5 py-1 px-1 font-display text-xs font-semibold text-[#dbc2b0] transition-colors hover:text-[#ffb77d] focus:outline-none"
+                className="group inline-flex items-center gap-1 py-1 px-1 font-display text-[11px] sm:text-xs font-semibold text-[#cbd5e1] transition-colors hover:text-[#f472b6] focus:outline-none whitespace-nowrap"
               >
-                <Lock className="h-4 w-4 text-[#D97706] transition-transform duration-200 group-hover:scale-110 group-hover:text-[#F59E0B]" />
+                <Lock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#EC4899] transition-transform duration-200 group-hover:scale-110 group-hover:text-[#F472B6]" />
                 <span>Admin</span>
               </button>
             )}
-            {user && (
-              <button
-                type="button"
-                onClick={logoutFirebase}
-                title="Sair da conta Google"
-                aria-label="Sair da conta Google"
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#18181b] text-[#a1a1aa] hover:text-[#e4e1e6]"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
-            )}
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Sair para a página de login"
+              aria-label="Sair para a página de login"
+              className="group inline-flex items-center gap-1 py-1 px-1 font-display text-[11px] sm:text-xs font-semibold text-[#cbd5e1] transition-colors hover:text-[#f472b6] focus:outline-none whitespace-nowrap"
+            >
+              <LogOut className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#EC4899] transition-transform duration-200 group-hover:scale-110 group-hover:text-[#F472B6]" />
+              <span>Sair</span>
+            </button>
           </div>
         </div>
       </header>
@@ -1147,7 +1163,7 @@ export default function CorteFinoApp() {
                 clientName={clientName}
                 clientPhone={clientPhone}
                 preferredBarberId={preferredBarberId}
-                barbers={CORTEFINO_BARBERS}
+                barbers={SalãoChic_BARBERS}
                 isSignedIn={Boolean(user)}
                 userEmail={user?.email || null}
                 authLoading={authLoading}
@@ -1167,7 +1183,7 @@ export default function CorteFinoApp() {
 
             {activeTab === 'servicos' && (
               <ServicesCatalogView
-                services={CORTEFINO_SERVICES}
+                services={SalãoChic_SERVICES}
                 selectedServiceIds={selectedServiceIds}
                 onToggleService={handleToggleService}
                 onClearServices={() => setSelectedServiceIds([])}
@@ -1177,21 +1193,21 @@ export default function CorteFinoApp() {
 
             {activeTab === 'agendar' && (
               <BookingScheduleView
-                allServices={CORTEFINO_SERVICES}
+                allServices={SalãoChic_SERVICES}
                 selectedServices={selectedServices}
-                barbers={CORTEFINO_BARBERS}
+                barbers={SalãoChic_BARBERS}
                 selectedBarberId={selectedBarberId}
                 selectedDate={selectedDate}
                 selectedTime={selectedTime}
                 classification={classification}
-                products={CORTEFINO_PRODUCTS}
+                products={SalãoChic_PRODUCTS}
                 selectedProductIds={selectedProductIds}
                 occupiedSlotKeys={occupiedSlotKeys}
                 clientName={clientName}
                 clientPhone={clientPhone}
                 initialServiceIndex={Math.max(
                   0,
-                  CORTEFINO_SERVICES.filter((s) => s.active).findIndex(
+                  SalãoChic_SERVICES.filter((s) => s.active).findIndex(
                     (s) => s.id === focusedServiceId
                   )
                 )}
@@ -1246,7 +1262,7 @@ export default function CorteFinoApp() {
                 activeSubTab={adminSubTab}
                 onChangeSubTab={setAdminSubTab}
                 appointments={appointments}
-                barbers={CORTEFINO_BARBERS}
+                barbers={SalãoChic_BARBERS}
                 waitlist={waitlist}
                 supplies={supplies}
                 transactions={transactions}
@@ -1274,11 +1290,72 @@ export default function CorteFinoApp() {
         </AnimatePresence>
       </main>
 
-      {/* Desktop Interactive Footer Menu (standardized text color #D97706 matching Acessar button) */}
-      <footer className="hidden border-t border-white/8 bg-[#131316] md:block">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-5 sm:px-6 lg:px-8">
-          <span className="font-display text-xs font-semibold text-[#a1a1aa]">
-            © {new Date().getFullYear()} CorteFino Barbearia
+      {/* Desktop Interactive Footer Menu (standardized text color #EC4899 matching Acessar button) */}
+      {/* Mobile Bottom Navigation (5 items) */}
+      <footer className="sticky bottom-0 z-20 border-t border-white/8 bg-[#0F172A]/95 backdrop-blur-md md:hidden">
+        <nav
+          aria-label="Menu mobile"
+          className="grid grid-cols-5 items-center justify-items-center px-1 py-1.5"
+        >
+          <button
+            type="button"
+            onClick={() => navigateTo('inicio')}
+            className={`flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-0.5 py-1 text-[10px] font-semibold ${
+              activeTab === 'inicio' ? 'text-[#EC4899]' : 'text-[#cbd5e1]'
+            }`}
+          >
+            <Home className="h-4 w-4 shrink-0" />
+            <span className="truncate">Início</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigateTo('servicos')}
+            className={`flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-0.5 py-1 text-[10px] font-semibold ${
+              activeTab === 'servicos' ? 'text-[#EC4899]' : 'text-[#cbd5e1]'
+            }`}
+          >
+            <Scissors className="h-4 w-4 shrink-0" />
+            <span className="truncate">Serviços</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigateTo('agendar')}
+            className={`flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-0.5 py-1 text-[10px] font-semibold ${
+              activeTab === 'agendar' ? 'text-[#EC4899]' : 'text-[#cbd5e1]'
+            }`}
+          >
+            <Calendar className="h-4 w-4 shrink-0" />
+            <span className="truncate">Agende Aqui</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigateTo('pagamento')}
+            className={`flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-0.5 py-1 text-[10px] font-semibold ${
+              activeTab === 'pagamento' ? 'text-[#EC4899]' : 'text-[#cbd5e1]'
+            }`}
+          >
+            <Calendar className="h-4 w-4 shrink-0" />
+            <span className="truncate">Pagamentos</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-0.5 py-1 text-[10px] font-semibold text-[#cbd5e1] hover:text-[#EC4899]"
+          >
+            <LogOut className="h-4 w-4 shrink-0" />
+            <span className="truncate">Sair</span>
+          </button>
+        </nav>
+      </footer>
+
+      <footer className="hidden border-t border-white/8 bg-[#0F172A] md:block">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <span className="font-display text-xs font-semibold text-[#94a3b8]">
+            © {new Date().getFullYear()} SalãoChic
           </span>
           <nav
             aria-label="Menu do rodapé"
@@ -1287,17 +1364,17 @@ export default function CorteFinoApp() {
             <button
               type="button"
               onClick={() => navigateTo('inicio')}
-              className={`group inline-flex h-10 items-center gap-2 border-b-2 px-1 text-xs font-semibold text-[#D97706] transition-colors hover:text-[#F59E0B] whitespace-nowrap ${
+              className={`group inline-flex h-10 items-center gap-2 border-b-2 px-1 text-xs font-semibold text-[#EC4899] transition-colors hover:text-[#F472B6] whitespace-nowrap ${
                 activeTab === 'inicio'
-                  ? 'border-[#D97706]'
-                  : 'border-transparent hover:border-[#D97706]/40'
+                  ? 'border-[#EC4899]'
+                  : 'border-transparent hover:border-[#EC4899]/40'
               }`}
             >
               <Home
                 className={`h-3.5 w-3.5 transition-colors ${
                   activeTab === 'inicio'
-                    ? 'text-[#ffb77d]'
-                    : 'text-[#e4e1e6] group-hover:text-[#ffb77d]'
+                    ? 'text-[#f472b6]'
+                    : 'text-[#e2e8f0] group-hover:text-[#f472b6]'
                 }`}
               />
               <span>Início</span>
@@ -1306,17 +1383,17 @@ export default function CorteFinoApp() {
             <button
               type="button"
               onClick={() => navigateTo('servicos')}
-              className={`group inline-flex h-10 items-center gap-2 border-b-2 px-1 text-xs font-semibold text-[#D97706] transition-colors hover:text-[#F59E0B] whitespace-nowrap ${
+              className={`group inline-flex h-10 items-center gap-2 border-b-2 px-1 text-xs font-semibold text-[#EC4899] transition-colors hover:text-[#F472B6] whitespace-nowrap ${
                 activeTab === 'servicos'
-                  ? 'border-[#D97706]'
-                  : 'border-transparent hover:border-[#D97706]/40'
+                  ? 'border-[#EC4899]'
+                  : 'border-transparent hover:border-[#EC4899]/40'
               }`}
             >
               <Scissors
                 className={`h-3.5 w-3.5 transition-colors ${
                   activeTab === 'servicos'
-                    ? 'text-[#ffb77d]'
-                    : 'text-[#e4e1e6] group-hover:text-[#ffb77d]'
+                    ? 'text-[#f472b6]'
+                    : 'text-[#e2e8f0] group-hover:text-[#f472b6]'
                 }`}
               />
               <span>Serviços</span>
@@ -1325,126 +1402,157 @@ export default function CorteFinoApp() {
             <button
               type="button"
               onClick={() => navigateTo('agendar')}
-              className={`group inline-flex h-10 items-center gap-2 border-b-2 px-1 text-xs font-semibold text-[#D97706] transition-colors hover:text-[#F59E0B] whitespace-nowrap ${
+              className={`group inline-flex h-10 items-center gap-2 border-b-2 px-1 text-xs font-semibold text-[#EC4899] transition-colors hover:text-[#F472B6] whitespace-nowrap ${
                 activeTab === 'agendar' || activeTab === 'pagamento'
-                  ? 'border-[#D97706]'
-                  : 'border-transparent hover:border-[#D97706]/40'
+                  ? 'border-[#EC4899]'
+                  : 'border-transparent hover:border-[#EC4899]/40'
               }`}
             >
               <Calendar
                 className={`h-3.5 w-3.5 transition-colors ${
                   activeTab === 'agendar' || activeTab === 'pagamento'
-                    ? 'text-[#ffb77d]'
-                    : 'text-[#e4e1e6] group-hover:text-[#ffb77d]'
+                    ? 'text-[#f472b6]'
+                    : 'text-[#e2e8f0] group-hover:text-[#f472b6]'
                 }`}
               />
               <span>Agende Aqui</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigateTo('pagamento')}
+              className={`group inline-flex h-10 items-center gap-2 border-b-2 px-1 text-xs font-semibold text-[#EC4899] transition-colors hover:text-[#F472B6] whitespace-nowrap ${
+                activeTab === 'pagamento'
+                  ? 'border-[#EC4899]'
+                  : 'border-transparent hover:border-[#EC4899]/40'
+              }`}
+            >
+              <Calendar
+                className={`h-3.5 w-3.5 transition-colors ${
+                  activeTab === 'pagamento'
+                    ? 'text-[#f472b6]'
+                    : 'text-[#e2e8f0] group-hover:text-[#f472b6]'
+                }`}
+              />
+              <span>Pagamentos</span>
             </button>
 
             {isUserAdmin(user) && (
               <button
                 type="button"
                 onClick={() => navigateTo('admin')}
-                className={`group inline-flex h-10 items-center gap-2 border-b-2 px-1 text-xs font-semibold text-[#D97706] transition-colors hover:text-[#F59E0B] whitespace-nowrap ${
+                className={`group inline-flex h-10 items-center gap-2 border-b-2 px-1 text-xs font-semibold text-[#EC4899] transition-colors hover:text-[#F472B6] whitespace-nowrap ${
                   activeTab === 'admin'
-                    ? 'border-[#D97706]'
-                    : 'border-transparent hover:border-[#D97706]/40'
+                    ? 'border-[#EC4899]'
+                    : 'border-transparent hover:border-[#EC4899]/40'
                 }`}
               >
                 <LayoutDashboard
                   className={`h-3.5 w-3.5 transition-colors ${
                     activeTab === 'admin'
-                      ? 'text-[#ffb77d]'
-                      : 'text-[#e4e1e6] group-hover:text-[#ffb77d]'
+                      ? 'text-[#f472b6]'
+                      : 'text-[#e2e8f0] group-hover:text-[#f472b6]'
                   }`}
                 />
                 <span>Administração</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => {
+                logoutFirebase();
+                navigateTo('inicio');
+              }}
+              className="group inline-flex h-10 items-center gap-2 border-b-2 border-transparent px-1 text-xs font-semibold text-[#EC4899] transition-colors hover:border-[#EC4899]/40 hover:text-[#F472B6] whitespace-nowrap"
+            >
+              <LogOut className="h-3.5 w-3.5 text-[#e2e8f0] transition-colors group-hover:text-[#f472b6]" />
+              <span>Sair</span>
+            </button>
           </nav>
         </div>
       </footer>
 
-      {/* Mobile Fixed Bottom Navigation (texts kept in #D97706, crisp icon contrast) */}
+      {/* Mobile Fixed Bottom Navigation (texts kept in #EC4899, crisp icon contrast) */}
       <nav
         aria-label="Navegação do rodapé"
-        className="fixed bottom-0 left-0 right-0 z-30 grid h-16 grid-cols-4 border-t border-white/10 bg-[#131316]/95 backdrop-blur-md md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-30 grid h-16 grid-cols-4 border-t border-white/10 bg-[#0F172A]/95 backdrop-blur-md md:hidden"
       >
         <button
           type="button"
           onClick={() => navigateTo('inicio')}
-          className={`group flex flex-col items-center justify-center gap-1 border-t-2 text-[#D97706] transition-colors hover:text-[#F59E0B] ${
+          className={`group flex flex-col items-center justify-center gap-1 border-t-2 text-[#EC4899] transition-colors hover:text-[#F472B6] ${
             activeTab === 'inicio'
-              ? 'border-[#D97706] bg-white/[0.03]'
+              ? 'border-[#EC4899] bg-white/[0.03]'
               : 'border-transparent'
           }`}
         >
           <Home
             className={`h-5 w-5 transition-colors ${
               activeTab === 'inicio'
-                ? 'text-[#ffb77d]'
-                : 'text-[#e4e1e6] group-hover:text-[#ffb77d]'
+                ? 'text-[#f472b6]'
+                : 'text-[#e2e8f0] group-hover:text-[#f472b6]'
             }`}
           />
-          <span className="text-[10px] font-semibold text-[#D97706]">Início</span>
+          <span className="text-[10px] font-semibold text-[#EC4899]">Início</span>
         </button>
 
         <button
           type="button"
           onClick={() => navigateTo('servicos')}
-          className={`group flex flex-col items-center justify-center gap-1 border-t-2 text-[#D97706] transition-colors hover:text-[#F59E0B] ${
+          className={`group flex flex-col items-center justify-center gap-1 border-t-2 text-[#EC4899] transition-colors hover:text-[#F472B6] ${
             activeTab === 'servicos'
-              ? 'border-[#D97706] bg-white/[0.03]'
+              ? 'border-[#EC4899] bg-white/[0.03]'
               : 'border-transparent'
           }`}
         >
           <Scissors
             className={`h-5 w-5 transition-colors ${
               activeTab === 'servicos'
-                ? 'text-[#ffb77d]'
-                : 'text-[#e4e1e6] group-hover:text-[#ffb77d]'
+                ? 'text-[#f472b6]'
+                : 'text-[#e2e8f0] group-hover:text-[#f472b6]'
             }`}
           />
-          <span className="text-[10px] font-semibold text-[#D97706]">Serviços</span>
+          <span className="text-[10px] font-semibold text-[#EC4899]">Serviços</span>
         </button>
 
         <button
           type="button"
           onClick={() => navigateTo('agendar')}
-          className={`group flex flex-col items-center justify-center gap-1 border-t-2 text-[#D97706] transition-colors hover:text-[#F59E0B] ${
+          className={`group flex flex-col items-center justify-center gap-1 border-t-2 text-[#EC4899] transition-colors hover:text-[#F472B6] ${
             activeTab === 'agendar' || activeTab === 'pagamento'
-              ? 'border-[#D97706] bg-white/[0.03]'
+              ? 'border-[#EC4899] bg-white/[0.03]'
               : 'border-transparent'
           }`}
         >
           <Calendar
             className={`h-5 w-5 transition-colors ${
               activeTab === 'agendar' || activeTab === 'pagamento'
-                ? 'text-[#ffb77d]'
-                : 'text-[#e4e1e6] group-hover:text-[#ffb77d]'
+                ? 'text-[#f472b6]'
+                : 'text-[#e2e8f0] group-hover:text-[#f472b6]'
             }`}
           />
-          <span className="text-[10px] font-semibold text-[#D97706]">Agende Aqui</span>
+          <span className="text-[10px] font-semibold text-[#EC4899]">Agende Aqui</span>
         </button>
 
         {isUserAdmin(user) ? (
           <button
             type="button"
             onClick={() => navigateTo('admin')}
-            className={`group flex flex-col items-center justify-center gap-1 border-t-2 text-[#D97706] transition-colors hover:text-[#F59E0B] ${
+            className={`group flex flex-col items-center justify-center gap-1 border-t-2 text-[#EC4899] transition-colors hover:text-[#F472B6] ${
               activeTab === 'admin'
-                ? 'border-[#D97706] bg-white/[0.03]'
+                ? 'border-[#EC4899] bg-white/[0.03]'
                 : 'border-transparent'
             }`}
           >
             <LayoutDashboard
               className={`h-5 w-5 transition-colors ${
                 activeTab === 'admin'
-                  ? 'text-[#ffb77d]'
-                  : 'text-[#e4e1e6] group-hover:text-[#ffb77d]'
+                  ? 'text-[#f472b6]'
+                  : 'text-[#e2e8f0] group-hover:text-[#f472b6]'
               }`}
             />
-            <span className="truncate max-w-full px-1 text-[10px] font-semibold text-[#D97706]">
+            <span className="truncate max-w-full px-1 text-[10px] font-semibold text-[#EC4899]">
               Administração
             </span>
           </button>
@@ -1452,20 +1560,20 @@ export default function CorteFinoApp() {
           <button
             type="button"
             onClick={() => navigateTo('pagamento')}
-            className={`group flex flex-col items-center justify-center gap-1 border-t-2 text-[#D97706] transition-colors hover:text-[#F59E0B] ${
+            className={`group flex flex-col items-center justify-center gap-1 border-t-2 text-[#EC4899] transition-colors hover:text-[#F472B6] ${
               activeTab === 'pagamento'
-                ? 'border-[#D97706] bg-white/[0.03]'
+                ? 'border-[#EC4899] bg-white/[0.03]'
                 : 'border-transparent'
             }`}
           >
             <CreditCard
               className={`h-5 w-5 transition-colors ${
                 activeTab === 'pagamento'
-                  ? 'text-[#ffb77d]'
-                  : 'text-[#e4e1e6] group-hover:text-[#ffb77d]'
+                  ? 'text-[#f472b6]'
+                  : 'text-[#e2e8f0] group-hover:text-[#f472b6]'
               }`}
             />
-            <span className="truncate max-w-full px-1 text-[10px] font-semibold text-[#D97706]">
+            <span className="truncate max-w-full px-1 text-[10px] font-semibold text-[#EC4899]">
               Pagamentos
             </span>
           </button>
@@ -1489,20 +1597,20 @@ export default function CorteFinoApp() {
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              aria-label="Menu hambúrguer CorteFino"
-              className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col justify-between border-r border-white/10 bg-[#18181b] p-5 shadow-2xl"
+              aria-label="Menu hambúrguer SalãoChic"
+              className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col justify-between border-r border-white/10 bg-[#3F465C] p-5 shadow-2xl"
             >
               <div className="space-y-6">
                 <div className="flex items-center justify-between border-b border-white/8 pb-4">
-                  <div className="flex items-center gap-2 font-display text-lg font-bold text-[#ffb77d]">
-                    <Scissors className="h-5 w-5 text-[#D97706]" />
-                    <span>CorteFino</span>
+                  <div className="flex items-center gap-2 font-display text-lg font-bold text-[#f472b6]">
+                    <Scissors className="h-5 w-5 text-[#EC4899]" />
+                    <span>SalãoChic</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setIsDrawerOpen(false)}
                     aria-label="Fechar menu"
-                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#131316] text-[#e4e1e6] hover:border-[#D97706]/50"
+                    className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#0F172A] text-[#e2e8f0] hover:border-[#EC4899]/50"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -1514,11 +1622,11 @@ export default function CorteFinoApp() {
                     onClick={() => navigateTo('inicio')}
                     className={`flex h-11 w-full items-center gap-3 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
                       activeTab === 'inicio'
-                        ? 'bg-[#D97706]/15 text-[#ffb77d]'
-                        : 'text-[#e4e1e6] hover:bg-white/5'
+                        ? 'bg-[#EC4899]/15 text-[#f472b6]'
+                        : 'text-[#e2e8f0] hover:bg-white/5'
                     }`}
                   >
-                    <Home className="h-4 w-4 text-[#D97706]" />
+                    <Home className="h-4 w-4 text-[#EC4899]" />
                     <span>Início & Cadastro</span>
                   </button>
 
@@ -1527,11 +1635,11 @@ export default function CorteFinoApp() {
                     onClick={() => navigateTo('servicos')}
                     className={`flex h-11 w-full items-center gap-3 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
                       activeTab === 'servicos'
-                        ? 'bg-[#D97706]/15 text-[#ffb77d]'
-                        : 'text-[#e4e1e6] hover:bg-white/5'
+                        ? 'bg-[#EC4899]/15 text-[#f472b6]'
+                        : 'text-[#e2e8f0] hover:bg-white/5'
                     }`}
                   >
-                    <Scissors className="h-4 w-4 text-[#D97706]" />
+                    <Scissors className="h-4 w-4 text-[#EC4899]" />
                     <span>Serviços</span>
                   </button>
 
@@ -1540,11 +1648,11 @@ export default function CorteFinoApp() {
                     onClick={() => navigateTo('agendar')}
                     className={`flex h-11 w-full items-center gap-3 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
                       activeTab === 'agendar'
-                        ? 'bg-[#D97706]/15 text-[#ffb77d]'
-                        : 'text-[#e4e1e6] hover:bg-white/5'
+                        ? 'bg-[#EC4899]/15 text-[#f472b6]'
+                        : 'text-[#e2e8f0] hover:bg-white/5'
                     }`}
                   >
-                    <Calendar className="h-4 w-4 text-[#D97706]" />
+                    <Calendar className="h-4 w-4 text-[#EC4899]" />
                     <span>Agende Aqui</span>
                   </button>
 
@@ -1553,11 +1661,11 @@ export default function CorteFinoApp() {
                     onClick={() => navigateTo('pagamento')}
                     className={`flex h-11 w-full items-center gap-3 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
                       activeTab === 'pagamento'
-                        ? 'bg-[#D97706]/15 text-[#ffb77d]'
-                        : 'text-[#e4e1e6] hover:bg-white/5'
+                        ? 'bg-[#EC4899]/15 text-[#f472b6]'
+                        : 'text-[#e2e8f0] hover:bg-white/5'
                     }`}
                   >
-                    <CreditCard className="h-4 w-4 text-[#D97706]" />
+                    <CreditCard className="h-4 w-4 text-[#EC4899]" />
                     <span>Pagamentos PIX</span>
                   </button>
 
@@ -1568,11 +1676,11 @@ export default function CorteFinoApp() {
                         onClick={() => navigateTo('admin', 'proximos')}
                         className={`flex h-11 w-full items-center gap-3 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
                           activeTab === 'admin' && adminSubTab !== 'drive'
-                            ? 'bg-[#D97706]/15 text-[#ffb77d]'
-                            : 'text-[#e4e1e6] hover:bg-white/5'
+                            ? 'bg-[#EC4899]/15 text-[#f472b6]'
+                            : 'text-[#e2e8f0] hover:bg-white/5'
                         }`}
                       >
-                        <LayoutDashboard className="h-4 w-4 text-[#D97706]" />
+                        <LayoutDashboard className="h-4 w-4 text-[#EC4899]" />
                         <span>Administração</span>
                       </button>
 
@@ -1581,11 +1689,11 @@ export default function CorteFinoApp() {
                         onClick={() => navigateTo('admin', 'drive')}
                         className={`flex h-11 w-full items-center gap-3 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
                           activeTab === 'admin' && adminSubTab === 'drive'
-                            ? 'bg-[#D97706]/15 text-[#ffb77d]'
-                            : 'text-[#e4e1e6] hover:bg-white/5'
+                            ? 'bg-[#EC4899]/15 text-[#f472b6]'
+                            : 'text-[#e2e8f0] hover:bg-white/5'
                         }`}
                       >
-                        <Award className="h-4 w-4 text-[#D97706]" />
+                        <Award className="h-4 w-4 text-[#EC4899]" />
                         <span>Clube VIP & Drive</span>
                       </button>
                     </>
@@ -1596,28 +1704,12 @@ export default function CorteFinoApp() {
               <div className="space-y-3 border-t border-white/8 pt-4">
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsDrawerOpen(false);
-                    handleOpenDriveSyncModal();
-                  }}
-                  className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F59E0B]"
+                  onClick={handleLogout}
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#EC4899] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F472B6]"
                 >
-                  <FolderUp className="h-4 w-4 text-white" />
-                  <span>Salvar no Google Drive</span>
+                  <LogOut className="h-4 w-4 text-white" />
+                  <span>Sair do Aplicativo</span>
                 </button>
-                {user && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsDrawerOpen(false);
-                      logoutFirebase();
-                    }}
-                    className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#131316] text-xs font-semibold text-[#e4e1e6] hover:bg-[#27272a]"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    <span>Sair da Conta</span>
-                  </button>
-                )}
               </div>
             </motion.aside>
           </div>
@@ -1628,9 +1720,9 @@ export default function CorteFinoApp() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed right-4 top-20 z-50 flex items-center gap-2 rounded-lg border border-[#D97706]/50 bg-[#1b1b1e] px-4 py-3 text-xs font-semibold text-[#ffb77d] shadow-2xl"
+          className="fixed right-4 top-20 z-50 flex items-center gap-2 rounded-lg border border-[#EC4899]/50 bg-[#3F465C] px-4 py-3 text-xs font-semibold text-[#f472b6] shadow-2xl"
         >
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#D97706]" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#EC4899]" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -1639,8 +1731,8 @@ export default function CorteFinoApp() {
       <WaitlistModal
         isOpen={showWaitlistModal}
         onClose={() => setShowWaitlistModal(false)}
-        barbers={CORTEFINO_BARBERS}
-        services={CORTEFINO_SERVICES}
+        barbers={SalãoChic_BARBERS}
+        services={SalãoChic_SERVICES}
         defaultBarberId={selectedBarberId}
         defaultDate={selectedDate}
         defaultClassification={classification}

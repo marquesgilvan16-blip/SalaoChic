@@ -1,5 +1,5 @@
-import CorteFinoApp from '@/components/CorteFinoApp';
+import SalaoChiC from '@/components/SalaoChiC';
 
-export default function HomePage() {
-  return <CorteFinoApp />;
+export default function Page() {
+  return <SalaoChiC />;
 }

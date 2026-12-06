@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+﻿import { NextRequest, NextResponse } from 'next/server';
 import {
   AppointmentRecord,
   buildBarberWhatsAppMessage,
@@ -9,7 +9,7 @@ import {
 
 interface NotifyRequestBody {
   appointment: AppointmentRecord;
-  target: 'cliente' | 'barbeiro' | 'ambos';
+  target: 'cliente' | 'cabeleireira' | 'ambos';
   barberPhone?: string;
   customMessage?: string;
 }
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     }
 
     const dispatches: {
-      role: 'cliente' | 'barbeiro';
+      role: 'cliente' | 'cabeleireira';
       recipientName: string;
       phone: string;
       message: string;
@@ -75,13 +75,13 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    if (target === 'barbeiro' || target === 'ambos') {
+    if (target === 'cabeleireira' || target === 'ambos') {
       const resolvedBarberPhone =
-        barberPhone || process.env.CORTEFINO_WHATSAPP_NUMBER || '5511988881101';
+        barberPhone || process.env.SalãoChic_WHATSAPP_NUMBER || '5511988881101';
       const msg = customMessage || buildBarberWhatsAppMessage(appointment);
       const sentWebhook = await sendViaWebhook(resolvedBarberPhone, msg);
       dispatches.push({
-        role: 'barbeiro',
+        role: 'cabeleireira',
         recipientName: appointment.barberName,
         phone: resolvedBarberPhone,
         message: msg,

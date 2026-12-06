@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
@@ -207,26 +207,26 @@ export default function BookingScheduleView({
     <div id="agende-aqui" className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-display text-xs font-semibold tracking-wider text-[#ffb77d] uppercase">
+          <p className="font-display text-xs font-semibold tracking-wider text-[#f472b6] uppercase">
             Confirmação · Agendar Atendimento
           </p>
-          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#e4e1e6]">
-            Escolha Barbeiro,{' '}
-            <span className="text-[#D97706]">Data e Horário</span>
+          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#e2e8f0]">
+            Escolha Cabeleireira,{' '}
+            <span className="text-[#EC4899]">Data e Horário</span>
           </h1>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onChangeServices}
-            className="h-10 rounded-lg border border-white/10 bg-[#18181b] px-4 text-xs font-semibold text-[#dbc2b0] hover:border-[#D97706]/50 hover:text-[#ffb77d]"
+            className="h-10 rounded-lg border border-white/10 bg-[#3F465C] px-4 text-xs font-semibold text-[#cbd5e1] hover:border-[#EC4899]/50 hover:text-[#f472b6]"
           >
             Alterar Serviços
           </button>
           <button
             type="button"
             onClick={onClearAllBooking}
-            className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-[#131316] transition-colors hover:bg-[#F59E0B]"
+            className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#EC4899] px-3.5 text-xs font-bold text-[#0F172A] transition-colors hover:bg-[#F472B6]"
           >
             LIMPAR TUDO
           </button>
@@ -239,16 +239,16 @@ export default function BookingScheduleView({
           {/* Passo 1: Serviços Selecionados + 1-Card-at-a-Time Scrollable Carousel */}
           <div
             ref={step1Ref}
-            className={`space-y-4 rounded-xl border bg-[#18181b] p-5 transition-all sm:p-6 ${
+            className={`space-y-4 rounded-xl border bg-[#3F465C] p-5 transition-all sm:p-6 ${
               activeStep === 1
-                ? 'border-[#D97706]/70 shadow-[0_0_20px_-6px_rgba(217,119,6,0.3)]'
+                ? 'border-[#EC4899]/70 shadow-[0_0_20px_-6px_rgba(217,119,6,0.3)]'
                 : 'border-white/8'
             }`}
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
-                <Scissors className="h-4 w-4 shrink-0 text-[#D97706]" />
-                <h2 className="font-display text-sm font-semibold text-[#D97706]">
+                <Scissors className="h-4 w-4 shrink-0 text-[#EC4899]" />
+                <h2 className="font-display text-sm font-semibold text-[#EC4899]">
                   Serviços Selecionados
                 </h2>
               </div>
@@ -259,7 +259,7 @@ export default function BookingScheduleView({
                   onClearServices();
                   setActiveStep(1);
                 }}
-                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-[#131316] transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#EC4899] px-3.5 text-xs font-bold text-[#0F172A] transition-colors hover:bg-[#F472B6] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 LIMPAR
               </button>
@@ -268,7 +268,7 @@ export default function BookingScheduleView({
             {/* 1-Card-at-a-Time Scrollable Service Cards Carousel */}
             <div className="space-y-3.5 border-t border-white/8 pt-4 pb-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[#a1a1aa]">
+                <span className="text-xs font-medium text-[#94a3b8]">
                   Deslize para visualizar cada serviço ({currentServiceSlide + 1}/
                   {activeCatalogServices.length})
                 </span>
@@ -278,7 +278,7 @@ export default function BookingScheduleView({
                     disabled={currentServiceSlide <= 0}
                     onClick={() => handleScrollServices('left')}
                     aria-label="Serviço anterior"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#131316] text-[#e4e1e6] transition-colors hover:border-[#D97706]/60 hover:text-[#ffb77d] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#0F172A] text-[#e2e8f0] transition-colors hover:border-[#EC4899]/60 hover:text-[#f472b6] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -287,7 +287,7 @@ export default function BookingScheduleView({
                     disabled={currentServiceSlide >= activeCatalogServices.length - 1}
                     onClick={() => handleScrollServices('right')}
                     aria-label="Próximo serviço"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#131316] text-[#e4e1e6] transition-colors hover:border-[#D97706]/60 hover:text-[#ffb77d] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#0F172A] text-[#e2e8f0] transition-colors hover:border-[#EC4899]/60 hover:text-[#f472b6] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -311,11 +311,11 @@ export default function BookingScheduleView({
                         onClick={() => handleServiceCardClick(srv.id)}
                         className={`group flex w-full flex-col overflow-hidden rounded-xl border text-left transition-all duration-200 sm:flex-row ${
                           isSelected
-                            ? 'border-[#D97706] bg-[#D97706]/15 shadow-[0_0_18px_-4px_rgba(217,119,6,0.35)]'
-                            : 'border-white/10 bg-[#131316] hover:border-[#ffb77d]/50'
+                            ? 'border-[#EC4899] bg-[#EC4899]/15 shadow-[0_0_18px_-4px_rgba(217,119,6,0.35)]'
+                            : 'border-white/10 bg-[#0F172A] hover:border-[#f472b6]/50'
                         }`}
                       >
-                        <div className="relative h-36 w-full shrink-0 overflow-hidden bg-[#1b1b1e] sm:h-auto sm:w-44">
+                        <div className="relative h-36 w-full shrink-0 overflow-hidden bg-[#3F465C] sm:h-auto sm:w-44">
                           <Image
                             src={SERVICE_IMAGES[srv.imageKey]}
                             alt={srv.title}
@@ -324,12 +324,12 @@ export default function BookingScheduleView({
                             className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
                             sizes="(max-width: 640px) 100vw, 176px"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#131316] via-[#131316]/30 to-transparent sm:bg-gradient-to-r sm:from-transparent sm:to-[#131316]/40" />
-                          <span className="absolute left-3 top-2.5 text-[11px] font-semibold text-[#ffb77d]">
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/30 to-transparent sm:bg-gradient-to-r sm:from-transparent sm:to-[#0F172A]/40" />
+                          <span className="absolute left-3 top-2.5 text-[11px] font-semibold text-[#f472b6]">
                             {srv.featured ? 'Mais Pedido' : srv.category}
                           </span>
                           {isSelected && (
-                            <span className="absolute right-3 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#D97706] text-[#131316]">
+                            <span className="absolute right-3 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#EC4899] text-[#0F172A]">
                               <Check className="h-3 w-3 stroke-[3]" />
                             </span>
                           )}
@@ -337,14 +337,14 @@ export default function BookingScheduleView({
 
                         <div className="flex flex-1 flex-col justify-between gap-3.5 p-4 sm:p-5">
                           <div className="space-y-1.5">
-                            <h3 className="font-display text-sm font-bold text-[#e4e1e6]">
+                            <h3 className="font-display text-sm font-bold text-[#e2e8f0]">
                               {srv.title}
                             </h3>
-                            <p className="line-clamp-2 text-xs leading-relaxed text-[#a1a1aa]">
+                            <p className="line-clamp-2 text-xs leading-relaxed text-[#94a3b8]">
                               {srv.description}
                             </p>
-                            <p className="flex items-center gap-1.5 pt-0.5 text-xs text-[#dbc2b0]">
-                              <Clock className="h-3.5 w-3.5 shrink-0 text-[#D97706]" />
+                            <p className="flex items-center gap-1.5 pt-0.5 text-xs text-[#cbd5e1]">
+                              <Clock className="h-3.5 w-3.5 shrink-0 text-[#EC4899]" />
                               <span className="font-mono-tabular">
                                 {srv.durationMin} min
                               </span>
@@ -353,7 +353,7 @@ export default function BookingScheduleView({
 
                           <div className="flex items-center justify-between border-t border-white/8 pt-3">
                             <div className="flex items-baseline gap-2">
-                              <span className="font-mono-tabular text-base font-bold text-[#ffb77d]">
+                              <span className="font-mono-tabular text-base font-bold text-[#f472b6]">
                                 {formatBRL(srv.price)}
                               </span>
                               {srv.originalPrice && (
@@ -365,8 +365,8 @@ export default function BookingScheduleView({
                             <span
                               className={`inline-flex h-8 shrink-0 items-center justify-center rounded-lg px-3.5 text-xs font-bold transition-colors ${
                                 isSelected
-                                  ? 'bg-[#D97706] text-[#131316]'
-                                  : 'border border-[#D97706]/45 text-[#ffb77d] group-hover:bg-[#D97706]/15'
+                                  ? 'bg-[#EC4899] text-[#0F172A]'
+                                  : 'border border-[#EC4899]/45 text-[#f472b6] group-hover:bg-[#EC4899]/15'
                               }`}
                             >
                               {isSelected ? 'Selecionado' : '+ Selecionar'}
@@ -389,7 +389,7 @@ export default function BookingScheduleView({
                     aria-label={`Ver serviço ${idx + 1}: ${srv.title}`}
                     className={`h-1.5 rounded-full transition-all ${
                       currentServiceSlide === idx
-                        ? 'w-5 bg-[#D97706]'
+                        ? 'w-5 bg-[#EC4899]'
                         : 'w-1.5 bg-white/20 hover:bg-white/40'
                     }`}
                   />
@@ -400,13 +400,13 @@ export default function BookingScheduleView({
             {/* Detailed Added Services List matching Agende Aqui formatting */}
             <div className="space-y-2.5 border-t border-white/8 pt-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-display text-xs font-semibold tracking-wider text-[#dbc2b0] uppercase">
+                <span className="font-display text-xs font-semibold tracking-wider text-[#cbd5e1] uppercase">
                   {selectedServices.length === 1
                     ? 'Serviço Selecionado (1)'
                     : `Serviços Selecionados (${selectedServices.length})`}
                 </span>
                 {selectedServices.length > 0 && (
-                  <span className="font-mono-tabular text-xs font-bold text-[#ffb77d]">
+                  <span className="font-mono-tabular text-xs font-bold text-[#f472b6]">
                     {selectedServices.reduce((sum, s) => sum + s.durationMin, 0)} min ·{' '}
                     {formatBRL(servicesTotal)}
                   </span>
@@ -414,7 +414,7 @@ export default function BookingScheduleView({
               </div>
 
               {selectedServices.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-white/15 bg-[#131316] px-3.5 py-2.5 text-xs text-[#a1a1aa]">
+                <p className="rounded-lg border border-dashed border-white/15 bg-[#0F172A] px-3.5 py-2.5 text-xs text-[#94a3b8]">
                   Clique em um card de serviço acima para adicionar e detalhar aqui.
                 </p>
               ) : (
@@ -422,10 +422,10 @@ export default function BookingScheduleView({
                   {selectedServices.map((srv) => (
                     <div
                       key={srv.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-[#D97706]/60 bg-[#D97706]/10 p-3 transition-all"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-[#EC4899]/60 bg-[#EC4899]/10 p-3 transition-all"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#D97706]/40 bg-[#1b1b1e]">
+                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-[#EC4899]/40 bg-[#3F465C]">
                           <Image
                             src={SERVICE_IMAGES[srv.imageKey]}
                             alt={srv.title}
@@ -437,19 +437,19 @@ export default function BookingScheduleView({
                         </div>
                         <div className="min-w-0 space-y-0.5">
                           <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-semibold text-[#ffb77d]">
+                            <span className="text-[11px] font-semibold text-[#f472b6]">
                               {srv.category}
                             </span>
                             <span className="text-[#71717a]">·</span>
-                            <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#dbc2b0]">
-                              <Clock className="h-3 w-3 text-[#D97706]" />
+                            <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#cbd5e1]">
+                              <Clock className="h-3 w-3 text-[#EC4899]" />
                               {srv.durationMin} min
                             </span>
                           </div>
-                          <p className="truncate font-display text-sm font-bold text-[#e4e1e6]">
+                          <p className="truncate font-display text-sm font-bold text-[#e2e8f0]">
                             {srv.title}
                           </p>
-                          <p className="line-clamp-1 text-xs text-[#a1a1aa]">
+                          <p className="line-clamp-1 text-xs text-[#94a3b8]">
                             {srv.description}
                           </p>
                         </div>
@@ -462,7 +462,7 @@ export default function BookingScheduleView({
                               {formatBRL(srv.originalPrice)}
                             </div>
                           )}
-                          <div className="font-mono-tabular text-sm font-bold text-[#ffb77d]">
+                          <div className="font-mono-tabular text-sm font-bold text-[#f472b6]">
                             {formatBRL(srv.price)}
                           </div>
                         </div>
@@ -470,7 +470,7 @@ export default function BookingScheduleView({
                           type="button"
                           onClick={() => onToggleService(srv.id)}
                           aria-label={`Remover ${srv.title}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#131316] text-[#a1a1aa] transition-colors hover:border-[#D97706]/60 hover:text-[#ffb77d]"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#0F172A] text-[#94a3b8] transition-colors hover:border-[#EC4899]/60 hover:text-[#f472b6]"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -487,13 +487,13 @@ export default function BookingScheduleView({
             ref={step2Ref}
             className={`space-y-3 rounded-xl border p-4 transition-all sm:p-5 ${
               activeStep === 2
-                ? 'border-[#D97706]/70 bg-[#18181b] shadow-[0_0_20px_-6px_rgba(217,119,6,0.3)]'
-                : 'border-white/8 bg-[#18181b]/50'
+                ? 'border-[#EC4899]/70 bg-[#3F465C] shadow-[0_0_20px_-6px_rgba(217,119,6,0.3)]'
+                : 'border-white/8 bg-[#3F465C]/50'
             }`}
           >
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-sm font-semibold text-[#e4e1e6]">
-                Especialista Barbeiro
+              <h2 className="font-display text-sm font-semibold text-[#e2e8f0]">
+                Especialista Cabeleireira
               </h2>
               <button
                 type="button"
@@ -502,7 +502,7 @@ export default function BookingScheduleView({
                   onSelectBarber('');
                   setActiveStep(2);
                 }}
-                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#EC4899] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#F472B6] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 LIMPAR
               </button>
@@ -518,11 +518,11 @@ export default function BookingScheduleView({
                     onClick={() => handleBarberCardClick(barber.id)}
                     className={`group flex min-h-[132px] flex-col items-center justify-center gap-2 rounded-xl border p-3 text-center transition-all duration-200 hover:scale-[1.04] hover:-translate-y-0.5 ${
                       isSelected
-                        ? 'border-[#D97706] bg-[#D97706]/18 text-[#e4e1e6] shadow-[0_0_20px_-4px_rgba(217,119,6,0.4)]'
-                        : 'border-white/12 bg-[#131316] text-[#a1a1aa] hover:border-[#ffb77d]/60 hover:shadow-[0_0_18px_-6px_rgba(217,119,6,0.3)]'
+                        ? 'border-[#EC4899] bg-[#EC4899]/18 text-[#e2e8f0] shadow-[0_0_20px_-4px_rgba(217,119,6,0.4)]'
+                        : 'border-white/12 bg-[#0F172A] text-[#94a3b8] hover:border-[#f472b6]/60 hover:shadow-[0_0_18px_-6px_rgba(217,119,6,0.3)]'
                     }`}
                   >
-                    <div className="relative h-12 w-12 overflow-hidden rounded-full border-2 border-[#ffb77d]/70 shadow-md">
+                    <div className="relative h-12 w-12 overflow-hidden rounded-full border-2 border-[#f472b6]/70 shadow-md">
                       <Image
                         src={BARBER_IMAGES[barber.avatarKey]}
                         alt={barber.name}
@@ -532,14 +532,14 @@ export default function BookingScheduleView({
                         sizes="48px"
                       />
                     </div>
-                    <span className="w-full truncate text-xs font-bold text-[#e4e1e6]">
+                    <span className="w-full truncate text-xs font-bold text-[#e2e8f0]">
                       {barber.name}
                     </span>
-                    <span className="w-full truncate text-[11px] text-[#ffb77d]">
+                    <span className="w-full truncate text-[11px] text-[#f472b6]">
                       {barber.specialty}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] font-semibold text-[#ffb77d]">
-                      <Star className="h-3 w-3 fill-[#F59E0B] text-[#F59E0B]" />
+                    <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] font-semibold text-[#f472b6]">
+                      <Star className="h-3 w-3 fill-[#F472B6] text-[#F472B6]" />
                       {barber.rating.toFixed(1)}
                     </span>
                   </button>
@@ -551,16 +551,16 @@ export default function BookingScheduleView({
           {/* Passo 3: Data & Dia */}
           <section
             ref={step3Ref}
-            className={`space-y-3 rounded-xl border bg-[#18181b] p-4 transition-all sm:p-5 ${
+            className={`space-y-3 rounded-xl border bg-[#3F465C] p-4 transition-all sm:p-5 ${
               activeStep === 3
-                ? 'border-[#D97706]/70 shadow-[0_0_20px_-6px_rgba(217,119,6,0.3)]'
+                ? 'border-[#EC4899]/70 shadow-[0_0_20px_-6px_rgba(217,119,6,0.3)]'
                 : 'border-white/8'
             }`}
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-[#D97706]" />
-                <h2 className="font-display text-sm font-semibold text-[#D97706]">
+                <Calendar className="h-4 w-4 text-[#EC4899]" />
+                <h2 className="font-display text-sm font-semibold text-[#EC4899]">
                   Data &amp; Dia
                 </h2>
               </div>
@@ -571,7 +571,7 @@ export default function BookingScheduleView({
                   onSelectDate('');
                   setActiveStep(3);
                 }}
-                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-[#131316] transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#EC4899] px-3.5 text-xs font-bold text-[#0F172A] transition-colors hover:bg-[#F472B6] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 LIMPAR
               </button>
@@ -587,13 +587,13 @@ export default function BookingScheduleView({
                     onClick={() => handleDateCardClick(day.iso)}
                     className={`flex min-h-[56px] flex-col items-center justify-center rounded-lg border px-2 py-2 text-center transition-all hover:scale-[1.03] ${
                       active
-                        ? 'border-[#D97706] bg-[#D97706] text-[#131316] shadow-[0_0_14px_-4px_rgba(217,119,6,0.5)]'
-                        : 'border-white/8 bg-[#131316] text-[#e4e1e6] hover:border-[#D97706]/50'
+                        ? 'border-[#EC4899] bg-[#EC4899] text-[#0F172A] shadow-[0_0_14px_-4px_rgba(217,119,6,0.5)]'
+                        : 'border-white/8 bg-[#0F172A] text-[#e2e8f0] hover:border-[#EC4899]/50'
                     }`}
                   >
                     <span
                       className={`text-[11px] font-medium ${
-                        active ? 'text-[#131316]' : 'text-[#a1a1aa]'
+                        active ? 'text-[#0F172A]' : 'text-[#94a3b8]'
                       }`}
                     >
                       {day.topLabel}
@@ -610,16 +610,16 @@ export default function BookingScheduleView({
           {/* Passo 4: Horário Disponível */}
           <section
             ref={step4Ref}
-            className={`space-y-3 rounded-xl border bg-[#18181b] p-4 transition-all sm:p-5 ${
+            className={`space-y-3 rounded-xl border bg-[#3F465C] p-4 transition-all sm:p-5 ${
               activeStep === 4
-                ? 'border-[#D97706]/70 shadow-[0_0_20px_-6px_rgba(217,119,6,0.3)]'
+                ? 'border-[#EC4899]/70 shadow-[0_0_20px_-6px_rgba(217,119,6,0.3)]'
                 : 'border-white/8'
             }`}
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-[#D97706]" />
-                <h3 className="font-display text-sm font-semibold text-[#D97706]">
+                <Clock className="h-4 w-4 text-[#EC4899]" />
+                <h3 className="font-display text-sm font-semibold text-[#EC4899]">
                   Horário Disponível
                 </h3>
               </div>
@@ -630,7 +630,7 @@ export default function BookingScheduleView({
                   onSelectTime('');
                   setActiveStep(4);
                 }}
-                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#EC4899] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#F472B6] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 LIMPAR
               </button>
@@ -650,18 +650,18 @@ export default function BookingScheduleView({
                     onClick={() => handleTimeSlotClick(slot)}
                     className={`font-mono-tabular relative flex h-11 flex-col items-center justify-center rounded-lg border text-xs transition-all ${
                       isBooked
-                        ? 'cursor-not-allowed border-white/5 bg-[#131316] font-semibold text-[#71717a] line-through opacity-40'
+                        ? 'cursor-not-allowed border-white/5 bg-[#0F172A] font-semibold text-[#71717a] line-through opacity-40'
                         : isSelected
-                        ? 'border-[#D97706] bg-[#D97706] font-bold text-[#131316] shadow-[0_0_14px_-4px_rgba(217,119,6,0.5)] hover:scale-[1.03]'
+                        ? 'border-[#EC4899] bg-[#EC4899] font-bold text-[#0F172A] shadow-[0_0_14px_-4px_rgba(217,119,6,0.5)] hover:scale-[1.03]'
                         : isQuarterBeforeHour
-                        ? 'border-[#D97706]/40 bg-[#1f1b14] font-semibold text-[#ffb77d] hover:scale-[1.03] hover:border-[#D97706]'
-                        : 'border-white/8 bg-[#131316] font-semibold text-[#e4e1e6] hover:scale-[1.03] hover:border-[#D97706]/50'
+                        ? 'border-[#EC4899]/40 bg-[#1f1b14] font-semibold text-[#f472b6] hover:scale-[1.03] hover:border-[#EC4899]'
+                        : 'border-white/8 bg-[#0F172A] font-semibold text-[#e2e8f0] hover:scale-[1.03] hover:border-[#EC4899]/50'
                     }`}
                   >
                     <span>{slot}</span>
                     {isQuarterBeforeHour && !isBooked && (
                       <span className={`text-[8px] font-bold leading-none tracking-tight ${
-                        isSelected ? 'text-[#131316]' : 'text-[#f59e0b]'
+                        isSelected ? 'text-[#0F172A]' : 'text-[#F472B6]'
                       }`}>
                         -15 min
                       </span>
@@ -672,12 +672,12 @@ export default function BookingScheduleView({
             </div>
 
             {/* Link para Fila de Espera */}
-            <div className="mt-3 flex flex-col items-start justify-between gap-3 rounded-lg border border-[#D97706]/30 bg-[#D97706]/10 p-3 sm:flex-row sm:items-center">
+            <div className="mt-3 flex flex-col items-start justify-between gap-3 rounded-lg border border-[#EC4899]/30 bg-[#EC4899]/10 p-3 sm:flex-row sm:items-center">
               <div className="space-y-0.5">
-                <p className="font-display text-xs font-bold text-[#ffb77d]">
+                <p className="font-display text-xs font-bold text-[#f472b6]">
                   Horário ocupado ou não encontrou sua vaga?
                 </p>
-                <p className="text-[11px] text-[#a1a1aa]">
+                <p className="text-[11px] text-[#94a3b8]">
                   Entre na nossa Fila de Espera com Notificação de Vaga Aberta por WhatsApp.
                 </p>
               </div>
@@ -685,7 +685,7 @@ export default function BookingScheduleView({
                 <button
                   type="button"
                   onClick={onOpenWaitlistModal}
-                  className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3 text-xs font-bold text-white transition-colors hover:bg-[#F59E0B]"
+                  className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#EC4899] px-3 text-xs font-bold text-white transition-colors hover:bg-[#F472B6]"
                 >
                   Entrar na Fila de Espera
                 </button>
@@ -696,20 +696,20 @@ export default function BookingScheduleView({
           {/* Passo 5: Completar o Ritual (Clickable full cards for brinde/adicional) */}
           <section
             ref={step5Ref}
-            className={`space-y-3 rounded-xl border bg-[#18181b] p-4 transition-all sm:p-5 ${
+            className={`space-y-3 rounded-xl border bg-[#3F465C] p-4 transition-all sm:p-5 ${
               activeStep === 5
-                ? 'border-[#D97706]/70 shadow-[0_0_20px_-6px_rgba(217,119,6,0.3)]'
+                ? 'border-[#EC4899]/70 shadow-[0_0_20px_-6px_rgba(217,119,6,0.3)]'
                 : 'border-white/8'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <ShoppingBag className="h-4 w-4 text-[#D97706]" />
+                <ShoppingBag className="h-4 w-4 text-[#EC4899]" />
                 <div>
-                  <h2 className="font-display text-sm font-semibold text-[#e4e1e6]">
+                  <h2 className="font-display text-sm font-semibold text-[#e2e8f0]">
                     Completar o Ritual
                   </h2>
-                  <p className="text-xs text-[#a1a1aa]">
+                  <p className="text-xs text-[#94a3b8]">
                     Leve com você na saída do atendimento
                   </p>
                 </div>
@@ -721,7 +721,7 @@ export default function BookingScheduleView({
                   selectedProductIds.forEach((id) => onToggleProduct(id));
                   setActiveStep(5);
                 }}
-                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#EC4899] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#F472B6] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 LIMPAR
               </button>
@@ -737,8 +737,8 @@ export default function BookingScheduleView({
                     onClick={() => handleRitualCardClick(product.id)}
                     className={`group flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99] ${
                       added
-                        ? 'border-[#D97706] bg-[#D97706]/15 shadow-[0_0_18px_-4px_rgba(217,119,6,0.35)]'
-                        : 'border-white/10 bg-[#131316] hover:border-[#ffb77d]/60'
+                        ? 'border-[#EC4899] bg-[#EC4899]/15 shadow-[0_0_18px_-4px_rgba(217,119,6,0.35)]'
+                        : 'border-white/10 bg-[#0F172A] hover:border-[#f472b6]/60'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -753,13 +753,13 @@ export default function BookingScheduleView({
                         />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate font-display text-sm font-semibold text-[#e4e1e6]">
+                        <p className="truncate font-display text-sm font-semibold text-[#e2e8f0]">
                           {product.title}
                         </p>
-                        <p className="truncate text-xs text-[#a1a1aa]">
+                        <p className="truncate text-xs text-[#94a3b8]">
                           {product.subtitle}
                         </p>
-                        <p className="font-mono-tabular text-xs font-bold text-[#ffb77d]">
+                        <p className="font-mono-tabular text-xs font-bold text-[#f472b6]">
                           + {formatBRL(product.price)}
                         </p>
                       </div>
@@ -768,8 +768,8 @@ export default function BookingScheduleView({
                     <span
                       className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                         added
-                          ? 'bg-[#D97706] text-[#131316]'
-                          : 'border border-[#D97706]/45 bg-[#18181b] text-[#ffb77d] group-hover:bg-[#D97706]/15'
+                          ? 'bg-[#EC4899] text-[#0F172A]'
+                          : 'border border-[#EC4899]/45 bg-[#3F465C] text-[#f472b6] group-hover:bg-[#EC4899]/15'
                       }`}
                     >
                       {added ? (
@@ -794,14 +794,14 @@ export default function BookingScheduleView({
         {/* Right Summary & Breakdown Column */}
         <div className="space-y-5 lg:col-span-5">
           {/* Quick Contact & Classification Check */}
-          <div className="rounded-xl border border-white/8 bg-[#18181b] p-5 space-y-4">
-            <h2 className="font-display text-sm font-semibold text-[#e4e1e6]">
+          <div className="rounded-xl border border-white/8 bg-[#3F465C] p-5 space-y-4">
+            <h2 className="font-display text-sm font-semibold text-[#e2e8f0]">
               Classificação & Notificação WhatsApp
             </h2>
 
             {/* Seletor de Classificação: IDOSO, CRIANÇA, ADULTO */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#dbc2b0]">
+              <label className="block text-xs font-medium text-[#cbd5e1]">
                 Classificação do Atendimento
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -810,8 +810,8 @@ export default function BookingScheduleView({
                   onClick={() => onSelectClassification('adulto')}
                   className={`flex h-10 items-center justify-center rounded-lg border text-xs font-semibold transition-all ${
                     classification === 'adulto'
-                      ? 'border-[#D97706] bg-[#D97706] text-[#131316] font-bold shadow-[0_0_12px_-3px_rgba(217,119,6,0.5)]'
-                      : 'border-white/10 bg-[#131316] text-[#a1a1aa] hover:border-white/20 hover:text-[#e4e1e6]'
+                      ? 'border-[#EC4899] bg-[#EC4899] text-[#0F172A] font-bold shadow-[0_0_12px_-3px_rgba(217,119,6,0.5)]'
+                      : 'border-white/10 bg-[#0F172A] text-[#94a3b8] hover:border-white/20 hover:text-[#e2e8f0]'
                   }`}
                 >
                   Geral / Adulto
@@ -821,8 +821,8 @@ export default function BookingScheduleView({
                   onClick={() => onSelectClassification('idoso')}
                   className={`flex h-10 items-center justify-center rounded-lg border text-xs font-semibold transition-all ${
                     classification === 'idoso'
-                      ? 'border-[#D97706] bg-[#D97706] text-[#131316] font-bold shadow-[0_0_12px_-3px_rgba(217,119,6,0.5)]'
-                      : 'border-white/10 bg-[#131316] text-[#ffb77d] hover:border-[#D97706]/40 hover:text-white'
+                      ? 'border-[#EC4899] bg-[#EC4899] text-[#0F172A] font-bold shadow-[0_0_12px_-3px_rgba(217,119,6,0.5)]'
+                      : 'border-white/10 bg-[#0F172A] text-[#f472b6] hover:border-[#EC4899]/40 hover:text-white'
                   }`}
                 >
                   Idoso (60+)
@@ -832,20 +832,20 @@ export default function BookingScheduleView({
                   onClick={() => onSelectClassification('crianca')}
                   className={`flex h-10 items-center justify-center rounded-lg border text-xs font-semibold transition-all ${
                     classification === 'crianca'
-                      ? 'border-[#D97706] bg-[#D97706] text-[#131316] font-bold shadow-[0_0_12px_-3px_rgba(217,119,6,0.5)]'
-                      : 'border-white/10 bg-[#131316] text-[#ffb77d] hover:border-[#D97706]/40 hover:text-white'
+                      ? 'border-[#EC4899] bg-[#EC4899] text-[#0F172A] font-bold shadow-[0_0_12px_-3px_rgba(217,119,6,0.5)]'
+                      : 'border-white/10 bg-[#0F172A] text-[#f472b6] hover:border-[#EC4899]/40 hover:text-white'
                   }`}
                 >
                   Criança / Kids
                 </button>
               </div>
               {classification === 'idoso' && (
-                <p className="text-[11px] text-[#ffb77d]">
+                <p className="text-[11px] text-[#f472b6]">
                   ✓ Atendimento prioritário e adaptado com conforto extra na barbearia.
                 </p>
               )}
               {classification === 'crianca' && (
-                <p className="text-[11px] text-[#ffb77d]">
+                <p className="text-[11px] text-[#f472b6]">
                   ✓ Atendimento paciente com assento elevado infantil e cuidado com navalhetes.
                 </p>
               )}
@@ -853,7 +853,7 @@ export default function BookingScheduleView({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 pt-1">
               <div>
-                <label className="mb-1 block text-xs text-[#a1a1aa]">
+                <label className="mb-1 block text-xs text-[#94a3b8]">
                   Seu Nome
                 </label>
                 <input
@@ -861,11 +861,11 @@ export default function BookingScheduleView({
                   value={clientName}
                   onChange={(e) => onUpdateContact(e.target.value, clientPhone)}
                   placeholder="Nome completo"
-                  className="h-11 w-full rounded-lg border border-white/10 bg-[#131316] px-3.5 text-sm text-[#e4e1e6] focus:border-[#D97706] focus:outline-none"
+                  className="h-11 w-full rounded-lg border border-white/10 bg-[#0F172A] px-3.5 text-sm text-[#e2e8f0] focus:border-[#EC4899] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-[#a1a1aa]">
+                <label className="mb-1 block text-xs text-[#94a3b8]">
                   WhatsApp (com DDD)
                 </label>
                 <input
@@ -875,7 +875,7 @@ export default function BookingScheduleView({
                     onUpdateContact(clientName, formatPhoneMask(e.target.value))
                   }
                   placeholder="(11) 99999-9999"
-                  className="font-mono-tabular h-11 w-full rounded-lg border border-white/10 bg-[#131316] px-3.5 text-sm text-[#e4e1e6] focus:border-[#D97706] focus:outline-none"
+                  className="font-mono-tabular h-11 w-full rounded-lg border border-white/10 bg-[#0F172A] px-3.5 text-sm text-[#e2e8f0] focus:border-[#EC4899] focus:outline-none"
                 />
               </div>
             </div>
@@ -884,26 +884,26 @@ export default function BookingScheduleView({
           {/* Passo 6: Detalhamento de Valores */}
           <div
             ref={step6Ref}
-            className={`rounded-xl border bg-[#18181b] p-5 space-y-4 transition-all ${
+            className={`rounded-xl border bg-[#3F465C] p-5 space-y-4 transition-all ${
               activeStep === 6
-                ? 'border-[#D97706] shadow-[0_0_24px_-6px_rgba(217,119,6,0.4)]'
-                : 'border-[#D97706]/35'
+                ? 'border-[#EC4899] shadow-[0_0_24px_-6px_rgba(217,119,6,0.4)]'
+                : 'border-[#EC4899]/35'
             }`}
           >
-            <h2 className="font-display text-xs font-bold tracking-wider text-[#dbc2b0] uppercase">
+            <h2 className="font-display text-xs font-bold tracking-wider text-[#cbd5e1] uppercase">
               Detalhamento de Valores
             </h2>
 
             <div className="space-y-2.5 text-sm">
               {selectedServices.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-white/15 bg-[#131316] px-3 py-2.5 text-xs text-[#a1a1aa]">
+                <p className="rounded-lg border border-dashed border-white/15 bg-[#0F172A] px-3 py-2.5 text-xs text-[#94a3b8]">
                   Selecione serviços acima para visualizar o detalhamento de valores.
                 </p>
               ) : (
                 selectedServices.map((s) => (
                   <div key={s.id} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[#e4e1e6]">{s.title}</span>
-                    <span className="font-mono-tabular shrink-0 font-semibold text-[#e4e1e6]">
+                    <span className="truncate text-[#e2e8f0]">{s.title}</span>
+                    <span className="font-mono-tabular shrink-0 font-semibold text-[#e2e8f0]">
                       {formatBRL(s.price)}
                     </span>
                   </div>
@@ -912,8 +912,8 @@ export default function BookingScheduleView({
 
               {selectedServices.length > 0 && (
                 <div className="flex items-center justify-between border-t border-white/8 pt-2 text-xs">
-                  <span className="text-[#a1a1aa]">Subtotal dos Serviços</span>
-                  <span className="font-mono-tabular font-semibold text-[#dbc2b0]">
+                  <span className="text-[#94a3b8]">Subtotal dos Serviços</span>
+                  <span className="font-mono-tabular font-semibold text-[#cbd5e1]">
                     {formatBRL(servicesTotal)}
                   </span>
                 </div>
@@ -921,57 +921,57 @@ export default function BookingScheduleView({
 
               {selectedAddons.map((p) => (
                 <div key={p.id} className="flex items-center justify-between gap-2">
-                  <span className="truncate text-[#a1a1aa]">
+                  <span className="truncate text-[#94a3b8]">
                     {p.title} (Brinde / Adicional)
                   </span>
-                  <span className="font-mono-tabular shrink-0 font-semibold text-[#ffb77d]">
+                  <span className="font-mono-tabular shrink-0 font-semibold text-[#f472b6]">
                     + {formatBRL(p.price)}
                   </span>
                 </div>
               ))}
 
               <div className="flex items-center justify-between border-t border-white/8 pt-3">
-                <span className="font-semibold text-[#e4e1e6]">
+                <span className="font-semibold text-[#e2e8f0]">
                   Total dos Serviços e Adicionais
                 </span>
-                <span className="font-mono-tabular text-base font-bold text-[#e4e1e6]">
+                <span className="font-mono-tabular text-base font-bold text-[#e2e8f0]">
                   {formatBRL(grandTotal)}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between rounded-lg border border-[#D97706]/30 bg-[#D97706]/10 px-3.5 py-3">
-                <span className="text-xs font-semibold text-[#ffb77d]">
+              <div className="flex items-center justify-between rounded-lg border border-[#EC4899]/30 bg-[#EC4899]/10 px-3.5 py-3">
+                <span className="text-xs font-semibold text-[#f472b6]">
                   Sinal de Reserva (20% via PIX)
                 </span>
-                <span className="font-mono-tabular text-lg font-bold text-[#ffb77d]">
+                <span className="font-mono-tabular text-lg font-bold text-[#f472b6]">
                   {formatBRL(depositAmount)}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-start gap-2.5 rounded-lg border border-white/8 bg-[#131316] p-3 text-xs text-[#a1a1aa]">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" />
+            <div className="flex items-start gap-2.5 rounded-lg border border-white/8 bg-[#0F172A] p-3 text-xs text-[#94a3b8]">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#EC4899]" />
               <p>
                 Garante seu horário na cadeira. O saldo restante de{' '}
-                <strong className="font-mono-tabular text-[#e4e1e6]">
+                <strong className="font-mono-tabular text-[#e2e8f0]">
                   {formatBRL(remainingAmount)}
                 </strong>{' '}
                 é pago presencialmente no término do serviço.
               </p>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-[#dbc2b0]">
+            <div className="flex items-center justify-between text-xs text-[#cbd5e1]">
               <span className="flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-[#D97706]" />
+                <Clock className="h-3.5 w-3.5 text-[#EC4899]" />
                 {selectedDayInfo
                   ? `${selectedDayInfo.topLabel} (${selectedDayInfo.mainLabel})`
                   : selectedDate || 'Escolha a data'}{' '}
                 · {selectedTime || 'Escolha um horário'}
               </span>
               <span className="flex items-center gap-1.5">
-                <span>{activeBarber?.name || 'Escolha um barbeiro'}</span>
+                <span>{activeBarber?.name || 'Escolha um cabeleireira'}</span>
                 {classification !== 'adulto' && (
-                  <span className="rounded bg-[#D97706]/20 px-1.5 py-0.5 font-semibold text-[#ffb77d] uppercase text-[10px]">
+                  <span className="rounded bg-[#EC4899]/20 px-1.5 py-0.5 font-semibold text-[#f472b6] uppercase text-[10px]">
                     {classification}
                   </span>
                 )}
@@ -982,7 +982,7 @@ export default function BookingScheduleView({
               type="button"
               disabled={!canProceed}
               onClick={onProceedToPayment}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#D97706] px-5 text-sm font-bold text-white transition-colors hover:bg-[#F59E0B] disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#EC4899] px-5 text-sm font-bold text-white transition-colors hover:bg-[#F472B6] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <span>Confirmar e Ir para Pagamento</span>
               <ArrowRight className="h-4 w-4 text-white" />

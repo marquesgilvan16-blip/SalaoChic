@@ -1,19 +1,19 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 @import "tw-animate-css";
 
 @layer base {
   :root {
-    --bg-canvas: #131316;
-    --bg-surface: #18181b;
-    --bg-surface-low: #1b1b1e;
-    --bg-surface-high: #27272a;
-    --bg-surface-highest: #353438;
-    --text-primary: #e4e1e6;
-    --text-secondary: #dbc2b0;
-    --text-muted: #a1a1aa;
-    --accent-amber: #d97706;
-    --accent-amber-soft: #ffb77d;
-    --accent-gold: #f59e0b;
+    --bg-canvas: #0F172A;
+    --bg-surface: #3F465C;
+    --bg-surface-low: #3F465C;
+    --bg-surface-high: #334155;
+    --bg-surface-highest: #475569;
+    --text-primary: #e2e8f0;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --accent-amber: #EC4899;
+    --accent-amber-soft: #f472b6;
+    --accent-gold: #F472B6;
     --border-hairline: rgba(255, 255, 255, 0.08);
     --border-amber: rgba(217, 119, 6, 0.38);
   }
@@ -29,25 +29,25 @@
     --text-primary: #0f172a;
     --text-secondary: #334155;
     --text-muted: #64748b;
-    --accent-amber: #d97706;
+    --accent-amber: #EC4899;
     --accent-amber-soft: #b45309;
-    --accent-gold: #f59e0b;
+    --accent-gold: #F472B6;
     --border-hairline: rgba(0, 0, 0, 0.1);
     --border-amber: rgba(217, 119, 6, 0.45);
   }
 
-  html.light .bg-\[\#131316\],
-  body.light .bg-\[\#131316\] {
+  html.light .bg-\[\#0F172A\],
+  body.light .bg-\[\#0F172A\] {
     background-color: #f1f5f9 !important;
   }
 
-  html.light .bg-\[\#18181b\],
-  body.light .bg-\[\#18181b\] {
+  html.light .bg-\[\#3F465C\],
+  body.light .bg-\[\#3F465C\] {
     background-color: #ffffff !important;
   }
 
-  html.light .bg-\[\#1b1b1e\],
-  body.light .bg-\[\#1b1b1e\] {
+  html.light .bg-\[\#3F465C\],
+  body.light .bg-\[\#3F465C\] {
     background-color: #f8fafc !important;
   }
 
@@ -56,18 +56,18 @@
     background-color: #e2e8f0 !important;
   }
 
-  html.light .text-\[\#e4e1e6\],
-  body.light .text-\[\#e4e1e6\] {
+  html.light .text-\[\#e2e8f0\],
+  body.light .text-\[\#e2e8f0\] {
     color: #0f172a !important;
   }
 
-  html.light .text-\[\#dbc2b0\],
-  body.light .text-\[\#dbc2b0\] {
+  html.light .text-\[\#cbd5e1\],
+  body.light .text-\[\#cbd5e1\] {
     color: #475569 !important;
   }
 
-  html.light .text-\[\#a1a1aa\],
-  body.light .text-\[\#a1a1aa\] {
+  html.light .text-\[\#94a3b8\],
+  body.light .text-\[\#94a3b8\] {
     color: #64748b !important;
   }
 
@@ -137,7 +137,7 @@
   background-color: #1f1f22;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 6px;
-  color: #e4e1e6;
+  color: #e2e8f0;
   cursor: pointer;
   display: inline-flex;
   align-items: center;

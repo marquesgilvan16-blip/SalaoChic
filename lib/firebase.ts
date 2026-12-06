@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import {
@@ -127,11 +127,11 @@ export async function testFirestoreConnection(): Promise<boolean> {
 }
 
 export const ADMIN_EMAIL = 'marquesgilvan16@gmail.com';
-const FALLBACK_SESSION_KEY = 'cortefino_auth_session_v1';
+const FALLBACK_SESSION_KEY = 'SalãoChic_auth_session_v1';
 
 function createFallbackAdminUser(): User {
   return {
-    uid: 'admin_cortefino_master',
+    uid: 'admin_SalãoChic_master',
     email: ADMIN_EMAIL,
     displayName: 'Gilvan Marques (Admin)',
     emailVerified: true,
@@ -161,7 +161,7 @@ function createFallbackAdminUser(): User {
       claims: { email: ADMIN_EMAIL, email_verified: true, role: 'admin' },
     }),
     reload: async () => {},
-    toJSON: () => ({ uid: 'admin_cortefino_master', email: ADMIN_EMAIL }),
+    toJSON: () => ({ uid: 'admin_SalãoChic_master', email: ADMIN_EMAIL }),
     phoneNumber: null,
     photoURL: null,
     providerId: 'firebase',

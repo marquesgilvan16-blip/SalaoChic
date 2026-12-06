@@ -91,7 +91,7 @@ export default function WelcomeAccessView({
       onUpdateClientInfo(cleanName, phoneInput, selectedBarber);
 
       // Link direto e tentativa de envio automático do código para o WhatsApp cadastrado
-      const otpMessage = `*CorteFino Barbearia — Código de Acesso*\n\nOlá, ${cleanName}! Seu código de confirmação no aplicativo é: *${code}*.\n\nUtilize este código para confirmar seu acesso rápido.`;
+      const otpMessage = `*SalãoChic — Código de Acesso*\n\nOlá, ${cleanName}! Seu código de confirmação no aplicativo é: *${code}*.\n\nUtilize este código para confirmar seu acesso rápido.`;
       const waLink = buildWaMeLink(phoneInput, otpMessage);
       if (typeof window !== 'undefined') {
         window.open(waLink, '_blank', 'noopener,noreferrer');
@@ -119,43 +119,43 @@ export default function WelcomeAccessView({
       {/* Left Column: Brand Hero & Welcome Offer */}
       <div className="space-y-6 lg:col-span-6">
         <div className="space-y-2">
-          <p className="font-display text-xs font-semibold tracking-wider text-[#ffb77d] uppercase">
-            Membro Exclusivo · CorteFino
+          <p className="font-display text-xs font-semibold tracking-wider text-[#f472b6] uppercase">
+            Membro Exclusivo · SalãoChic
           </p>
           <h1
             style={{ textWrap: 'balance' }}
-            className="font-display text-3xl font-bold tracking-tight text-[#e4e1e6] sm:text-4xl"
+            className="font-display text-3xl font-bold tracking-tight text-[#e2e8f0] sm:text-4xl"
           >
-            Bem-vindo à Barbearia{' '}
-            <span className="text-[#D97706]">CorteFino</span>
+            Bem-vinda ao{' '}
+            <span className="text-[#EC4899]">SalãoChic</span>
           </h1>
-          <p className="max-w-xl text-sm leading-relaxed text-[#a1a1aa] sm:text-base">
-            Agende seu atendimento em segundos, escolha seu barbeiro especialista, confirme a reserva via PIX e receba atualizações automáticas no WhatsApp.
+          <p className="max-w-xl text-sm leading-relaxed text-[#94a3b8] sm:text-base">
+            Agende seu atendimento em segundos, escolha seu cabeleireira especialista, confirme a reserva via PIX e receba atualizações automáticas no WhatsApp.
           </p>
         </div>
 
         {/* Welcome Offer Card matching screenshot 1 */}
-        <div className="overflow-hidden rounded-xl border border-[#D97706]/45 bg-[#18181b] shadow-[0_0_24px_-4px_rgba(217,119,6,0.2)]">
+        <div className="overflow-hidden rounded-xl border border-[#EC4899]/45 bg-[#3F465C] shadow-[0_0_24px_-4px_rgba(217,119,6,0.2)]">
           <div className="relative h-44 w-full sm:h-52">
             <Image
-              src={SERVICE_IMAGES.combo_real}
-              alt="Combo Real Corte e Barboterapia na CorteFino"
+              src={SERVICE_IMAGES.cabelos}
+              alt="Combo Real Corte e Hidratação no SalãoChic"
               fill
               referrerPolicy="no-referrer"
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#18181b] via-[#18181b]/55 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#3F465C] via-[#3F465C]/55 to-transparent" />
             <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-[#ffb77d]">
+                <p className="text-xs font-semibold text-[#f472b6]">
                   Oferta de Boas-vindas · Clube do Cavalheiro
                 </p>
-                <h2 className="font-display text-xl font-bold text-[#e4e1e6]">
-                  Combo Real: Corte + Barboterapia
+                <h2 className="font-display text-xl font-bold text-[#e2e8f0]">
+                  Combo Real: Corte + Hidratação
                 </h2>
               </div>
-              <span className="shrink-0 rounded bg-[#D97706] px-2.5 py-1 font-mono-tabular text-xs font-bold text-[#131316]">
+              <span className="shrink-0 rounded bg-[#EC4899] px-2.5 py-1 font-mono-tabular text-xs font-bold text-[#0F172A]">
                 -33% OFF
               </span>
             </div>
@@ -167,18 +167,18 @@ export default function WelcomeAccessView({
                 <span className="font-mono-tabular text-sm text-[#71717a] line-through">
                   De {formatBRL(120)}
                 </span>
-                <span className="font-mono-tabular text-2xl font-bold text-[#ffb77d]">
+                <span className="font-mono-tabular text-2xl font-bold text-[#f472b6]">
                   Por {formatBRL(79.9)}
                 </span>
               </div>
-              <span className="text-xs font-medium text-[#dbc2b0]">
+              <span className="text-xs font-medium text-[#cbd5e1]">
                 1º Agendamento · Auto-aplicado
               </span>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2 text-xs text-[#dbc2b0]">
-                <Sparkles className="h-4 w-4 text-[#F59E0B]" />
+              <div className="flex items-center gap-2 text-xs text-[#cbd5e1]">
+                <Sparkles className="h-4 w-4 text-[#F472B6]" />
                 <span>Ganhe +2 Selos no Clube VIP ao concluir</span>
               </div>
               <button
@@ -191,7 +191,7 @@ export default function WelcomeAccessView({
                   );
                   onApplyWelcomeCombo();
                 }}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#D97706] px-5 text-sm font-semibold text-[#131316] transition-colors hover:bg-[#F59E0B]"
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#EC4899] px-5 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#F472B6]"
               >
                 <span>Aplicar Combo Real</span>
                 <ArrowRight className="h-4 w-4" />
@@ -202,19 +202,19 @@ export default function WelcomeAccessView({
       </div>
 
       {/* Right Column: Registration, Barber Preference & Google Auth */}
-      <div className="rounded-xl border border-white/8 bg-[#18181b] p-5 sm:p-6 lg:col-span-6">
+      <div className="rounded-xl border border-white/8 bg-[#3F465C] p-5 sm:p-6 lg:col-span-6">
         <form onSubmit={handleContinueQuickAccess} className="space-y-5">
           <div className="flex items-center justify-between gap-3 border-b border-white/8 pb-4">
             <div>
-              <h2 className="font-display text-lg font-semibold text-[#e4e1e6]">
-                Acesso Rápido do Cliente
+              <h2 className="font-display text-lg font-semibold text-[#e2e8f0]">
+                Acesso Rápido da Cliente
               </h2>
-              <p className="text-xs text-[#a1a1aa]">
+              <p className="text-xs text-[#94a3b8]">
                 Para notificações de confirmação via WhatsApp
               </p>
             </div>
             {isSignedIn && userEmail && (
-              <span className="truncate max-w-[180px] text-xs font-medium text-[#ffb77d]">
+              <span className="truncate max-w-[180px] text-xs font-medium text-[#f472b6]">
                 {userEmail}
               </span>
             )}
@@ -224,19 +224,19 @@ export default function WelcomeAccessView({
             <div>
               <label
                 htmlFor="client-fullname"
-                className="mb-1.5 block text-xs font-semibold text-[#dbc2b0]"
+                className="mb-1.5 block text-xs font-semibold text-[#cbd5e1]"
               >
                 Nome Completo
               </label>
               <div className="relative">
-                <UserIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a1a1aa]" />
+                <UserIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94a3b8]" />
                 <input
                   id="client-fullname"
                   type="text"
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
                   placeholder="Ex: Arthur Pendelton"
-                  className="h-12 w-full rounded-lg border border-white/10 bg-[#131316] pl-10 pr-4 text-sm text-[#e4e1e6] placeholder:text-[#71717a] focus:border-[#D97706] focus:outline-none"
+                  className="h-12 w-full rounded-lg border border-white/10 bg-[#0F172A] pl-10 pr-4 text-sm text-[#e2e8f0] placeholder:text-[#71717a] focus:border-[#EC4899] focus:outline-none"
                 />
               </div>
             </div>
@@ -245,41 +245,41 @@ export default function WelcomeAccessView({
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <label
                   htmlFor="client-whatsapp"
-                  className="text-xs font-semibold text-[#dbc2b0]"
+                  className="text-xs font-semibold text-[#cbd5e1]"
                 >
                   WhatsApp / Telefone
                 </label>
-                <span className="text-[11px] font-medium text-[#ffb77d]">
+                <span className="text-[11px] font-medium text-[#f472b6]">
                   Login sem senha via SMS/Zap
                 </span>
               </div>
               <div className="relative">
-                <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#a1a1aa]" />
+                <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94a3b8]" />
                 <input
                   id="client-whatsapp"
                   type="tel"
                   value={phoneInput}
                   onChange={(e) => handlePhoneChange(e.target.value)}
                   placeholder="(11) 99999-9999"
-                  className="font-mono-tabular h-12 w-full rounded-lg border border-white/10 bg-[#131316] pl-10 pr-4 text-sm text-[#e4e1e6] placeholder:text-[#71717a] focus:border-[#D97706] focus:outline-none"
+                  className="font-mono-tabular h-12 w-full rounded-lg border border-white/10 bg-[#0F172A] pl-10 pr-4 text-sm text-[#e2e8f0] placeholder:text-[#71717a] focus:border-[#EC4899] focus:outline-none"
                 />
               </div>
-              <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#a1a1aa]">
-                <MessageSquare className="h-3.5 w-3.5 text-[#D97706]" />
+              <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#94a3b8]">
+                <MessageSquare className="h-3.5 w-3.5 text-[#EC4899]" />
                 <span>Você receberá um código rápido de 4 dígitos para confirmação.</span>
               </p>
             </div>
 
             {otpRequested && (
-              <div className="rounded-lg border border-[#D97706]/40 bg-[#D97706]/10 p-3.5 space-y-2">
+              <div className="rounded-lg border border-[#EC4899]/40 bg-[#EC4899]/10 p-3.5 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="otp-code"
-                    className="text-xs font-semibold text-[#ffb77d]"
+                    className="text-xs font-semibold text-[#f472b6]"
                   >
                     Código de Confirmação WhatsApp
                   </label>
-                  <span className="font-mono-tabular text-xs font-semibold text-[#e4e1e6]">
+                  <span className="font-mono-tabular text-xs font-semibold text-[#e2e8f0]">
                     Código gerado: {generatedOtp}
                   </span>
                 </div>
@@ -289,20 +289,20 @@ export default function WelcomeAccessView({
                   maxLength={4}
                   value={otpInput}
                   onChange={(e) => setOtpInput(e.target.value)}
-                  className="font-mono-tabular h-11 w-full rounded-lg border border-white/15 bg-[#131316] px-4 text-center text-base tracking-[0.4em] text-[#e4e1e6] focus:border-[#D97706] focus:outline-none"
+                  className="font-mono-tabular h-11 w-full rounded-lg border border-white/15 bg-[#0F172A] px-4 text-center text-base tracking-[0.4em] text-[#e2e8f0] focus:border-[#EC4899] focus:outline-none"
                 />
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-[11px] text-[#a1a1aa]">
+                  <span className="text-[11px] text-[#94a3b8]">
                     Não recebeu a mensagem no WhatsApp?
                   </span>
                   <a
                     href={buildWaMeLink(
                       phoneInput,
-                      `*CorteFino Barbearia — Código de Acesso*\n\nOlá, ${nameInput.trim()}! Seu código de confirmação no aplicativo é: *${generatedOtp}*.\n\nUtilize este código para confirmar seu acesso rápido.`
+                      `*SalãoChic — Código de Acesso*\n\nOlá, ${nameInput.trim()}! Seu código de confirmação no aplicativo é: *${generatedOtp}*.\n\nUtilize este código para confirmar seu acesso rápido.`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#D97706] hover:text-[#F59E0B] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#EC4899] hover:text-[#F472B6] hover:underline"
                   >
                     <Send className="h-3 w-3" />
                     <span>Enviar para meu WhatsApp</span>
@@ -316,10 +316,10 @@ export default function WelcomeAccessView({
           {/* Barber Preference Selector (Highlighted cards with smooth zoom effect) */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#dbc2b0]">
-                Preferência de Barbeiro (Opcional)
+              <span className="text-xs font-semibold text-[#cbd5e1]">
+                Preferência de Cabeleireira (Opcional)
               </span>
-              <span className="text-xs font-semibold text-[#ffb77d]">
+              <span className="text-xs font-semibold text-[#f472b6]">
                 {selectedBarber === 'any'
                   ? 'Qualquer Profissional'
                   : barbers.find((b) => b.id === selectedBarber)?.name || 'Selecionado'}
@@ -332,15 +332,15 @@ export default function WelcomeAccessView({
                 onClick={() => handleSelectBarber('any')}
                 className={`group flex min-h-[112px] flex-col items-center justify-center gap-2 rounded-xl border p-3 text-center transition-all duration-200 hover:scale-[1.04] hover:-translate-y-0.5 ${
                   selectedBarber === 'any'
-                    ? 'border-[#D97706] bg-[#D97706]/18 text-[#e4e1e6] shadow-[0_0_20px_-4px_rgba(217,119,6,0.4)]'
-                    : 'border-white/12 bg-[#131316] text-[#a1a1aa] hover:border-[#ffb77d]/60 hover:shadow-[0_0_18px_-6px_rgba(217,119,6,0.3)]'
+                    ? 'border-[#EC4899] bg-[#EC4899]/18 text-[#e2e8f0] shadow-[0_0_20px_-4px_rgba(217,119,6,0.4)]'
+                    : 'border-white/12 bg-[#0F172A] text-[#94a3b8] hover:border-[#f472b6]/60 hover:shadow-[0_0_18px_-6px_rgba(217,119,6,0.3)]'
                 }`}
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#D97706]/50 bg-[#1b1b1e] text-[#ffb77d] transition-transform duration-300 group-hover:scale-110">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#EC4899]/50 bg-[#3F465C] text-[#f472b6] transition-transform duration-300 group-hover:scale-110">
                   <Scissors className="h-5 w-5" />
                 </div>
-                <span className="text-xs font-bold text-[#e4e1e6]">Qualquer</span>
-                <span className="text-[11px] text-[#dbc2b0]">Sem espera</span>
+                <span className="text-xs font-bold text-[#e2e8f0]">Qualquer</span>
+                <span className="text-[11px] text-[#cbd5e1]">Sem espera</span>
               </button>
 
               {barbers.slice(0, 3).map((barber) => {
@@ -352,11 +352,11 @@ export default function WelcomeAccessView({
                     onClick={() => handleSelectBarber(barber.id)}
                     className={`group flex min-h-[112px] flex-col items-center justify-center gap-2 rounded-xl border p-3 text-center transition-all duration-200 hover:scale-[1.04] hover:-translate-y-0.5 ${
                       active
-                        ? 'border-[#D97706] bg-[#D97706]/18 text-[#e4e1e6] shadow-[0_0_20px_-4px_rgba(217,119,6,0.4)]'
-                        : 'border-white/12 bg-[#131316] text-[#a1a1aa] hover:border-[#ffb77d]/60 hover:shadow-[0_0_18px_-6px_rgba(217,119,6,0.3)]'
+                        ? 'border-[#EC4899] bg-[#EC4899]/18 text-[#e2e8f0] shadow-[0_0_20px_-4px_rgba(217,119,6,0.4)]'
+                        : 'border-white/12 bg-[#0F172A] text-[#94a3b8] hover:border-[#f472b6]/60 hover:shadow-[0_0_18px_-6px_rgba(217,119,6,0.3)]'
                     }`}
                   >
-                    <div className="relative h-12 w-12 overflow-hidden rounded-full border-2 border-[#ffb77d]/70 shadow-md">
+                    <div className="relative h-12 w-12 overflow-hidden rounded-full border-2 border-[#f472b6]/70 shadow-md">
                       <Image
                         src={BARBER_IMAGES[barber.avatarKey]}
                         alt={barber.name}
@@ -366,10 +366,10 @@ export default function WelcomeAccessView({
                         sizes="48px"
                       />
                     </div>
-                    <span className="w-full truncate text-xs font-bold text-[#e4e1e6]">
+                    <span className="w-full truncate text-xs font-bold text-[#e2e8f0]">
                       {barber.name}
                     </span>
-                    <span className="w-full truncate text-[11px] text-[#ffb77d]">
+                    <span className="w-full truncate text-[11px] text-[#f472b6]">
                       {barber.specialty}
                     </span>
                   </button>
@@ -388,13 +388,13 @@ export default function WelcomeAccessView({
             type="submit"
             className={`group flex h-12 w-full items-center justify-center gap-2 rounded-lg px-5 text-sm font-bold transition-all duration-200 active:scale-[0.98] ${
               isConnected
-                ? 'border border-[#D97706] bg-[#D97706]/20 text-[#ffb77d] shadow-[0_0_24px_-4px_rgba(217,119,6,0.45)] hover:bg-[#D97706]/30'
-                : 'bg-[#D97706] text-[#131316] shadow-[0_0_18px_-4px_rgba(217,119,6,0.35)] hover:scale-[1.015] hover:bg-[#F59E0B] hover:shadow-[0_0_26px_-4px_rgba(245,158,11,0.55)]'
+                ? 'border border-[#EC4899] bg-[#EC4899]/20 text-[#f472b6] shadow-[0_0_24px_-4px_rgba(217,119,6,0.45)] hover:bg-[#EC4899]/30'
+                : 'bg-[#EC4899] text-[#0F172A] shadow-[0_0_18px_-4px_rgba(217,119,6,0.35)] hover:scale-[1.015] hover:bg-[#F472B6] hover:shadow-[0_0_26px_-4px_rgba(245,158,11,0.55)]'
             }`}
           >
             {isConnected ? (
               <>
-                <CheckCircle2 className="h-4 w-4 text-[#ffb77d]" />
+                <CheckCircle2 className="h-4 w-4 text-[#f472b6]" />
                 <span>Conectado</span>
               </>
             ) : (
@@ -421,7 +421,7 @@ export default function WelcomeAccessView({
             <button
               type="button"
               onClick={onProceedToServices}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#D97706]/45 bg-[#131316] text-sm font-semibold text-[#ffb77d] transition-colors hover:bg-[#27272a]"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#EC4899]/45 bg-[#0F172A] text-sm font-semibold text-[#f472b6] transition-colors hover:bg-[#27272a]"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>Ir para Serviços</span>

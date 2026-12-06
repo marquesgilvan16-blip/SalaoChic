@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import {
@@ -87,7 +87,7 @@ export default function WaitlistModal({
         clientName: name.trim(),
         clientPhone: phone.trim(),
         barberId: barberId || barbers[0]?.id || '',
-        barberName: selectedBarber?.name || 'Qualquer Barbeiro',
+        barberName: selectedBarber?.name || 'Qualquer Cabeleireira',
         serviceTitle: selectedService?.title || 'Corte e Alinhamento',
         classification,
         preferredDate,
@@ -107,24 +107,24 @@ export default function WaitlistModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg rounded-2xl border border-[#D97706]/40 bg-[#18181b] p-6 shadow-2xl space-y-5">
+      <div className="relative w-full max-w-lg rounded-2xl border border-[#EC4899]/40 bg-[#3F465C] p-6 shadow-2xl space-y-5">
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1 text-[#a1a1aa] hover:bg-white/10 hover:text-white"
+          className="absolute right-4 top-4 rounded-lg p-1 text-[#94a3b8] hover:bg-white/10 hover:text-white"
         >
           <X className="h-5 w-5" />
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D97706]/20 text-[#ffb77d]">
-            <BellRing className="h-6 w-6 text-[#D97706]" />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EC4899]/20 text-[#f472b6]">
+            <BellRing className="h-6 w-6 text-[#EC4899]" />
           </div>
           <div>
-            <h2 className="font-display text-lg font-bold text-[#e4e1e6]">
+            <h2 className="font-display text-lg font-bold text-[#e2e8f0]">
               Fila de Espera · Notificação de Vagas
             </h2>
-            <p className="text-xs text-[#a1a1aa]">
+            <p className="text-xs text-[#94a3b8]">
               Avisamos instantaneamente via WhatsApp se houver desistência ou vaga aberta.
             </p>
           </div>
@@ -133,12 +133,12 @@ export default function WaitlistModal({
         {isSuccess ? (
           <div className="py-8 text-center space-y-3">
             <CheckCircle2 className="mx-auto h-12 w-12 text-[#22c55e]" />
-            <h3 className="font-display text-base font-bold text-[#e4e1e6]">
+            <h3 className="font-display text-base font-bold text-[#e2e8f0]">
               Você está na Fila de Espera!
             </h3>
-            <p className="text-xs text-[#a1a1aa]">
+            <p className="text-xs text-[#94a3b8]">
               Assim que um horário for liberado para{' '}
-              <strong className="text-[#ffb77d]">{preferredDate}</strong>, enviaremos um
+              <strong className="text-[#f472b6]">{preferredDate}</strong>, enviaremos um
               alerta com link direto no seu WhatsApp!
             </p>
           </div>
@@ -146,7 +146,7 @@ export default function WaitlistModal({
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Classificação do Cliente */}
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#dbc2b0]">
+              <label className="mb-1 block text-xs font-semibold text-[#cbd5e1]">
                 Classificação do Atendimento
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -155,8 +155,8 @@ export default function WaitlistModal({
                   onClick={() => setClassification('adulto')}
                   className={`flex h-9 items-center justify-center rounded-lg border text-xs font-semibold transition-all ${
                     classification === 'adulto'
-                      ? 'border-[#D97706] bg-[#D97706] text-[#131316] font-bold'
-                      : 'border-white/10 bg-[#131316] text-[#a1a1aa]'
+                      ? 'border-[#EC4899] bg-[#EC4899] text-[#0F172A] font-bold'
+                      : 'border-white/10 bg-[#0F172A] text-[#94a3b8]'
                   }`}
                 >
                   Adulto
@@ -166,8 +166,8 @@ export default function WaitlistModal({
                   onClick={() => setClassification('idoso')}
                   className={`flex h-9 items-center justify-center rounded-lg border text-xs font-semibold transition-all ${
                     classification === 'idoso'
-                      ? 'border-[#D97706] bg-[#D97706] text-[#131316] font-bold'
-                      : 'border-white/10 bg-[#131316] text-[#ffb77d]'
+                      ? 'border-[#EC4899] bg-[#EC4899] text-[#0F172A] font-bold'
+                      : 'border-white/10 bg-[#0F172A] text-[#f472b6]'
                   }`}
                 >
                   Idoso (60+)
@@ -177,8 +177,8 @@ export default function WaitlistModal({
                   onClick={() => setClassification('crianca')}
                   className={`flex h-9 items-center justify-center rounded-lg border text-xs font-semibold transition-all ${
                     classification === 'crianca'
-                      ? 'border-[#D97706] bg-[#D97706] text-[#131316] font-bold'
-                      : 'border-white/10 bg-[#131316] text-[#ffb77d]'
+                      ? 'border-[#EC4899] bg-[#EC4899] text-[#0F172A] font-bold'
+                      : 'border-white/10 bg-[#0F172A] text-[#f472b6]'
                   }`}
                 >
                   Criança
@@ -188,19 +188,19 @@ export default function WaitlistModal({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-[#a1a1aa]">Seu Nome</label>
+                <label className="mb-1 block text-xs text-[#94a3b8]">Seu Nome</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Nome completo"
-                  className="h-10 w-full rounded-lg border border-white/10 bg-[#131316] px-3 text-xs text-[#e4e1e6] focus:border-[#D97706] focus:outline-none"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0] focus:border-[#EC4899] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs text-[#a1a1aa]">
+                <label className="mb-1 block text-xs text-[#94a3b8]">
                   WhatsApp para Notificação
                 </label>
                 <input
@@ -209,22 +209,22 @@ export default function WaitlistModal({
                   value={phone}
                   onChange={(e) => setPhone(formatPhoneMask(e.target.value))}
                   placeholder="(11) 99999-9999"
-                  className="font-mono-tabular h-10 w-full rounded-lg border border-white/10 bg-[#131316] px-3 text-xs text-[#e4e1e6] focus:border-[#D97706] focus:outline-none"
+                  className="font-mono-tabular h-10 w-full rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0] focus:border-[#EC4899] focus:outline-none"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-[#a1a1aa]">
-                  Barbeiro Preferido
+                <label className="mb-1 block text-xs text-[#94a3b8]">
+                  Cabeleireira Preferido
                 </label>
                 <select
                   value={barberId}
                   onChange={(e) => setBarberId(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-white/10 bg-[#131316] px-3 text-xs text-[#e4e1e6] focus:border-[#D97706] focus:outline-none"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0] focus:border-[#EC4899] focus:outline-none"
                 >
-                  <option value="">Qualquer Barbeiro Disponível</option>
+                  <option value="">Qualquer Cabeleireira Disponível</option>
                   {barbers.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name} ({b.specialty})
@@ -234,13 +234,13 @@ export default function WaitlistModal({
               </div>
 
               <div>
-                <label className="mb-1 block text-xs text-[#a1a1aa]">
+                <label className="mb-1 block text-xs text-[#94a3b8]">
                   Serviço Desejado
                 </label>
                 <select
                   value={serviceId}
                   onChange={(e) => setServiceId(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-white/10 bg-[#131316] px-3 text-xs text-[#e4e1e6] focus:border-[#D97706] focus:outline-none"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0] focus:border-[#EC4899] focus:outline-none"
                 >
                   {services.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -253,11 +253,11 @@ export default function WaitlistModal({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-[#a1a1aa]">Data Desejada</label>
+                <label className="mb-1 block text-xs text-[#94a3b8]">Data Desejada</label>
                 <select
                   value={preferredDate}
                   onChange={(e) => setPreferredDate(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-white/10 bg-[#131316] px-3 text-xs text-[#e4e1e6] focus:border-[#D97706] focus:outline-none"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0] focus:border-[#EC4899] focus:outline-none"
                 >
                   {upcomingDays.map((d) => (
                     <option key={d.iso} value={d.iso}>
@@ -268,7 +268,7 @@ export default function WaitlistModal({
               </div>
 
               <div>
-                <label className="mb-1 block text-xs text-[#a1a1aa]">
+                <label className="mb-1 block text-xs text-[#94a3b8]">
                   Período de Preferência
                 </label>
                 <select
@@ -276,7 +276,7 @@ export default function WaitlistModal({
                   onChange={(e) =>
                     setPeriod(e.target.value as 'qualquer' | 'manha' | 'tarde' | 'noite')
                   }
-                  className="h-10 w-full rounded-lg border border-white/10 bg-[#131316] px-3 text-xs text-[#e4e1e6] focus:border-[#D97706] focus:outline-none"
+                  className="h-10 w-full rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0] focus:border-[#EC4899] focus:outline-none"
                 >
                   <option value="qualquer">Qualquer Horário</option>
                   <option value="manha">Manhã (07:45 às 11:45)</option>
@@ -289,7 +289,7 @@ export default function WaitlistModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#D97706] font-bold text-xs text-white transition-colors hover:bg-[#F59E0B] disabled:opacity-50"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#EC4899] font-bold text-xs text-white transition-colors hover:bg-[#F472B6] disabled:opacity-50"
             >
               <BellRing className="h-4 w-4 text-white" />
               <span>{isSubmitting ? 'Cadastrando...' : 'Cadastrar na Fila de Espera'}</span>

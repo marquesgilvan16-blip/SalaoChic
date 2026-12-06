@@ -15,7 +15,7 @@ export type AdminSubTab =
   | 'whatsapp'
   | 'drive';
 
-export type ServiceCategory = 'Cabelo' | 'Barba' | 'Sobrancelhas' | 'Ritual';
+export type ServiceCategory = 'Cabelos' | 'Manicure' | 'Pedicure' | 'Estética Facial' | 'Maquiagem' | 'Depilação';
 
 export type CustomerClassification = 'adulto' | 'idoso' | 'crianca';
 
@@ -57,7 +57,7 @@ export interface ServiceItem {
   originalPrice?: number;
   featured?: boolean;
   active: boolean;
-  imageKey: 'skin_fade' | 'tesoura' | 'barba_terapia' | 'sobrancelha' | 'combo_real';
+  imageKey: 'cabelos' | 'manicure' | 'pedicure' | 'estetica_facial' | 'maquiagem' | 'depilacao' | 'combo_real';
   consumedSupplies: { supplyId: string; amount: number }[];
 }
 
@@ -129,7 +129,7 @@ export interface WhatsAppLogRecord {
   id: string;
   appointmentId: string;
   clientId: string;
-  recipientRole: 'cliente' | 'barbeiro';
+  recipientRole: 'cliente' | 'cabeleireira';
   recipientName: string;
   recipientPhone: string;
   channel: 'webhook' | 'wa_me';
@@ -141,83 +141,82 @@ export interface WhatsAppLogRecord {
 
 export const CORTEFINO_SERVICES: ServiceItem[] = [
   {
-    id: 'srv_corte_tesoura',
-    title: 'Corte Clássico na Tesoura',
-    category: 'Cabelo',
-    description:
-      'Modelagem artesanal executada inteiramente na tesoura com visagismo e secagem estruturada.',
-    hygieneNote: 'Pente individual higienizado',
-    durationMin: 45,
-    price: 60,
-    active: true,
-    imageKey: 'tesoura',
-    consumedSupplies: [{ supplyId: 'sup_lamina', amount: 1 }],
-  },
-  {
-    id: 'srv_barba_terapia',
-    title: 'Barba Terapia Tradicional',
-    category: 'Barba',
-    description:
-      'Alinhamento com navalhete, toalha quente aromatizada com óleos essenciais e balm hidratante.',
-    hygieneNote: 'Toalha esterilizada',
-    durationMin: 30,
-    price: 55,
-    active: true,
-    imageKey: 'barba_terapia',
-    consumedSupplies: [
-      { supplyId: 'sup_lamina', amount: 1 },
-      { supplyId: 'sup_toalha', amount: 1 },
-      { supplyId: 'sup_oleo', amount: 1 },
-    ],
-  },
-  {
-    id: 'srv_sobrancelha',
-    title: 'Design de Sobrancelha na Navalha',
-    category: 'Sobrancelhas',
-    description:
-      'Limpeza sutil e alinhamento natural preservando a expressão masculina.',
-    hygieneNote: 'Lâmina de precisão',
-    durationMin: 15,
-    price: 25,
-    active: true,
-    imageKey: 'sobrancelha',
-    consumedSupplies: [{ supplyId: 'sup_lamina', amount: 1 }],
-  },
-  {
-    id: 'srv_combo_real',
-    title: 'Combo Real: Corte + Barboterapia',
-    category: 'Ritual',
-    description:
-      'Ritual completo CorteFino com corte visagista, barboterapia na toalha quente e +2 selos no Clube VIP.',
-    hygieneNote: 'Oferta de boas-vindas · +2 Selos',
-    durationMin: 75,
-    price: 79.9,
-    originalPrice: 120,
-    active: true,
-    imageKey: 'combo_real',
-    consumedSupplies: [
-      { supplyId: 'sup_lamina', amount: 2 },
-      { supplyId: 'sup_toalha', amount: 1 },
-      { supplyId: 'sup_oleo', amount: 1 },
-    ],
-  },
-  {
-    id: 'srv_degrade_navalhado',
-    title: 'Corte Degradê Navalhado (Skin Fade)',
-    category: 'Cabelo',
-    description:
-      'Acabamento milimétrico na navalha, lavagem revigorante e finalização com pomada matte.',
-    hygieneNote: 'Lâmina descartável',
-    durationMin: 45,
-    price: 65,
+    id: 'cabelos',
+    title: 'Cabelos',
+    category: 'Cabelos',
+    description: 'Corte, Escova & Tratamento',
+    hygieneNote: 'Escovas e pentes esterilizados',
+    durationMin: 60,
+    price: 120,
     featured: true,
     active: true,
-    imageKey: 'skin_fade',
-    consumedSupplies: [{ supplyId: 'sup_lamina', amount: 1 }],
+    imageKey: 'cabelos',
+    consumedSupplies: [{ supplyId: 'sup_toalha', amount: 1 }],
+  },
+  {
+    id: 'manicure',
+    title: 'Manicure',
+    category: 'Manicure',
+    description: 'Manicure Completa & Esmaltação em Gel',
+    hygieneNote: 'Alicates esterilizados em autoclave',
+    durationMin: 45,
+    price: 75,
+    active: true,
+    imageKey: 'manicure',
+    consumedSupplies: [{ supplyId: 'sup_toalha', amount: 1 }],
+  },
+  {
+    id: 'pedicure',
+    title: 'Pedicure',
+    category: 'Pedicure',
+    description: 'Pedicure Spa & Cuidados dos Pés',
+    hygieneNote: 'Kit individual descartável',
+    durationMin: 50,
+    price: 85,
+    active: true,
+    imageKey: 'pedicure',
+    consumedSupplies: [{ supplyId: 'sup_toalha', amount: 1 }],
+  },
+  {
+    id: 'estetica-facial',
+    title: 'Estética Facial',
+    category: 'Estética Facial',
+    description: 'Estética Facial & Limpeza de Pele',
+    hygieneNote: 'Produtos dermatológicos hipoalergênicos',
+    durationMin: 60,
+    price: 160,
+    featured: true,
+    active: true,
+    imageKey: 'estetica_facial',
+    consumedSupplies: [{ supplyId: 'sup_oleo', amount: 1 }],
+  },
+  {
+    id: 'maquiagem',
+    title: 'Maquiagem',
+    category: 'Maquiagem',
+    description: 'Maquiagem Social & Eventos',
+    hygieneNote: 'Pincéis higienizados a cada atendimento',
+    durationMin: 75,
+    price: 180,
+    active: true,
+    imageKey: 'maquiagem',
+    consumedSupplies: [{ supplyId: 'sup_toalha', amount: 1 }],
+  },
+  {
+    id: 'depilacao',
+    title: 'Depilação',
+    category: 'Depilação',
+    description: 'Depilação com Cera Morna & Cuidado Suave',
+    hygieneNote: 'Cera 100% descartável',
+    durationMin: 40,
+    price: 90,
+    active: true,
+    imageKey: 'depilacao',
+    consumedSupplies: [{ supplyId: 'sup_oleo', amount: 1 }],
   },
 ];
 
-export const CORTEFINO_PRODUCTS: ProductAddon[] = [
+export const SalãoChic_PRODUCTS: ProductAddon[] = [
   {
     id: 'prd_pomada_matte',
     title: 'Pomada Efeito Matte',
@@ -234,11 +233,11 @@ export const CORTEFINO_PRODUCTS: ProductAddon[] = [
   },
 ];
 
-export const CORTEFINO_BARBERS: BarberProfile[] = [
+export const SalãoChic_BARBERS: BarberProfile[] = [
   {
     id: 'bar_mateus',
-    name: 'Mateus Silva',
-    specialty: 'Master Fader',
+    name: 'Marina Silva',
+    specialty: 'Visagismo & Cortes',
     rating: 4.9,
     avatarKey: 'mateus',
     whatsappPhone: '5511988881101',
@@ -246,8 +245,8 @@ export const CORTEFINO_BARBERS: BarberProfile[] = [
   },
   {
     id: 'bar_lucas',
-    name: 'Lucas Andrade',
-    specialty: 'Navalha Clássica',
+    name: 'Camila Andrade',
+    specialty: 'Manicure & Nail Art',
     rating: 5.0,
     avatarKey: 'lucas',
     whatsappPhone: '5511988881102',
@@ -255,8 +254,8 @@ export const CORTEFINO_BARBERS: BarberProfile[] = [
   },
   {
     id: 'bar_thomas',
-    name: 'Mestre Thomas',
-    specialty: 'Barboterapia',
+    name: 'Beatriz Costa',
+    specialty: 'Estética Facial & Spa',
     rating: 4.9,
     avatarKey: 'thomas',
     whatsappPhone: '5511988881103',
@@ -264,8 +263,8 @@ export const CORTEFINO_BARBERS: BarberProfile[] = [
   },
   {
     id: 'bar_julian',
-    name: 'Julian Ross',
-    specialty: 'Fade & Estilo',
+    name: 'Juliana Ross',
+    specialty: 'Maquiagem & Penteados',
     rating: 4.8,
     avatarKey: 'mateus',
     whatsappPhone: '5511988881104',
@@ -296,7 +295,7 @@ export const INITIAL_SUPPLIES: SupplyItem[] = [
   },
   {
     id: 'sup_pomada',
-    name: 'Pomada Efeito Matte CorteFino',
+    name: 'Pomada Efeito Matte SalãoChic',
     category: 'Varejo & Bancada',
     quantity: 12,
     unit: 'potes',
@@ -476,15 +475,15 @@ export function buildClientWhatsAppMessage(apt: AppointmentRecord): string {
       ? ' [Atendimento Especial - Criança/Kids]'
       : '';
   return (
-    `*CorteFino Barbearia — Confirmação de Reserva*\n\n` +
+    `*SalãoChic — Confirmação de Reserva*\n\n` +
     `Olá, ${apt.clientName}! Seu horário está confirmado.\n` +
     `Código: ${apt.code}${classLabel}\n` +
     `Serviço: ${apt.serviceTitle}${addonLine}\n` +
-    `Barbeiro: ${apt.barberName}\n` +
+    `Cabeleireira: ${apt.barberName}\n` +
     `Data e Horário: ${apt.date} às ${apt.time}\n` +
     `Sinal (20%): ${formatBRL(apt.depositAmount)} (${apt.paymentMethod})\n` +
     `Saldo no balcão: ${formatBRL(apt.remainingAmount)}\n\n` +
-    `Ao concluir o atendimento você acumula selos no Clube VIP CorteFino.`
+    `Ao concluir o atendimento você acumula selos no Clube VIP SalãoChic.`
   );
 }
 
@@ -497,8 +496,8 @@ export function buildBarberWhatsAppMessage(apt: AppointmentRecord): string {
       ? '\nClassificação: CRIANÇA (Atendimento Kids Paciente)'
       : '\nClassificação: Adulto';
   return (
-    `*CorteFino Agenda — Novo Atendimento*\n\n` +
-    `Barbeiro: ${apt.barberName}\n` +
+    `*SalãoChic Agenda — Novo Atendimento*\n\n` +
+    `Cabeleireira: ${apt.barberName}\n` +
     `Código: ${apt.code}\n` +
     `Cliente: ${apt.clientName} (${apt.clientPhone})${classLabel}\n` +
     `Serviço: ${apt.serviceTitle}${addonLine}\n` +
@@ -509,9 +508,9 @@ export function buildBarberWhatsAppMessage(apt: AppointmentRecord): string {
 
 export function buildWaitlistCallWhatsAppMessage(item: WaitlistRecord, availableTimeSlot: string): string {
   return (
-    `*CorteFino Barbearia — Vaga Aberta na Agenda!*\n\n` +
+    `*SalãoChic — Vaga Aberta na Agenda!*\n\n` +
     `Olá, ${item.clientName}! Surgiu um horário disponível na nossa cadeira:\n\n` +
-    `Barbeiro: ${item.barberName}\n` +
+    `Cabeleireira: ${item.barberName}\n` +
     `Data: ${item.preferredDate}\n` +
     `Horário disponível: ${availableTimeSlot}\n` +
     `Serviço de interesse: ${item.serviceTitle}\n\n` +
@@ -523,3 +522,5 @@ export function buildWaMeLink(phone: string, message: string): string {
   const normalized = normalizeBrPhone(phone);
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }
+
+export const SalãoChic_SERVICES = CORTEFINO_SERVICES;

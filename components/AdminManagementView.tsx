@@ -64,7 +64,7 @@ interface AdminManagementViewProps {
   ) => Promise<void>;
   onSendWhatsApp: (
     apt: AppointmentRecord,
-    target: 'cliente' | 'barbeiro'
+    target: 'cliente' | 'cabeleireira'
   ) => Promise<void>;
   onNotifyWaitlist: (waitlistId: string, availableTime: string) => Promise<void>;
   onUpdateWaitlistStatus: (
@@ -149,14 +149,70 @@ export default function AdminManagementView({
     amount: '',
   });
 
+  type DatePeriodFilter = 'todos' | 'dia' | 'semana' | 'mes' | 'ano';
+  const [globalDateFilter, setGlobalDateFilter] = useState<DatePeriodFilter>('todos');
+  const [supplyDateFilter, setSupplyDateFilter] = useState<DatePeriodFilter>('todos');
+  const [supplyStatusFilter, setSupplyStatusFilter] = useState<'todos' | 'baixo' | 'ok'>('todos');
+  const [cashDateFilter, setCashDateFilter] = useState<DatePeriodFilter>('todos');
+  const [cashTypeFilter, setCashTypeFilter] = useState<'todos' | 'entrada' | 'saida' | 'saldo'>('todos');
+
+  const matchesDateFilter = (rawDate: string | undefined, filter: DatePeriodFilter) => {
+    if (filter === 'todos' || !rawDate) return true;
+    const d = new Date(rawDate);
+    if (isNaN(d.getTime())) return true;
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (filter === 'dia') {
+      return d >= startOfToday;
+    }
+    if (filter === 'semana') {
+      const weekAgo = new Date(startOfToday);
+      weekAgo.setDate(weekAgo.getDate() - 7);
+      return d >= weekAgo;
+    }
+    if (filter === 'mes') {
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    }
+    if (filter === 'ano') {
+      return d.getFullYear() === now.getFullYear();
+    }
+    return true;
+  };
+
   const upcomingAppointments = appointments.filter(
     (a) =>
-      a.status === 'aguardando_sinal' ||
-      a.status === 'confirmado' ||
-      a.status === 'em_atendimento'
+      (a.status === 'aguardando_sinal' ||
+        a.status === 'confirmado' ||
+        a.status === 'em_atendimento') &&
+      matchesDateFilter(a.date || a.createdAtIso, globalDateFilter)
   );
   const historyAppointments = appointments.filter(
-    (a) => a.status === 'concluido' || a.status === 'cancelado'
+    (a) =>
+      (a.status === 'concluido' || a.status === 'cancelado') &&
+      matchesDateFilter(a.date || a.createdAtIso, globalDateFilter)
+  );
+
+  const effectiveSupplyDateFilter =
+    supplyDateFilter !== 'todos' ? supplyDateFilter : globalDateFilter;
+
+  const filteredSupplies = supplies.filter((s) => {
+    const isLow = s.quantity <= s.minStock;
+    if (supplyStatusFilter === 'baixo' && !isLow) return false;
+    if (supplyStatusFilter === 'ok' && isLow) return false;
+    if (!matchesDateFilter((s as { updatedAt?: string; createdAt?: string }).updatedAt || (s as { createdAt?: string }).createdAt, effectiveSupplyDateFilter)) {
+      return false;
+    }
+    return true;
+  });
+
+  const filteredSuppliesTotal = filteredSupplies.reduce(
+    (sum, s) => sum + s.quantity * s.unitCost,
+    0
+  );
+
+  const totalInsumosValor = supplies.reduce(
+    (sum, s) => sum + s.quantity * s.unitCost,
+    0
   );
 
   const totalEntradas = transactions
@@ -168,7 +224,23 @@ export default function AdminManagementView({
   const totalDespesas = transactions
     .filter((t) => t.type === 'despesa')
     .reduce((sum, t) => sum + t.amount, 0);
-  const saldoLiquido = totalEntradas - totalDespesas;
+  const totalDespesasComInsumos = totalDespesas + totalInsumosValor;
+  const saldoLiquido = totalEntradas - totalDespesasComInsumos;
+
+  const filteredTransactions = transactions.filter((t) => {
+    if (!matchesDateFilter(t.createdAtIso, cashDateFilter)) return false;
+    if (cashTypeFilter === 'entrada' && t.type === 'despesa') return false;
+    if (cashTypeFilter === 'saida' && t.type !== 'despesa') return false;
+    return true;
+  });
+
+  const filteredCashEntradas = filteredTransactions
+    .filter((t) => t.type !== 'despesa')
+    .reduce((sum, t) => sum + t.amount, 0);
+  const filteredCashSaidas = filteredTransactions
+    .filter((t) => t.type === 'despesa')
+    .reduce((sum, t) => sum + t.amount, 0);
+  const filteredCashSaldo = filteredCashEntradas - filteredCashSaidas;
 
   const lowStockCount = supplies.filter((s) => s.quantity <= s.minStock).length;
   const userTier = computeLoyaltyTier(userStamps);
@@ -266,16 +338,16 @@ export default function AdminManagementView({
   if (!isAdmin) {
     return (
       <div className="mx-auto max-w-md py-12">
-        <div className="rounded-xl border border-[#D97706]/50 bg-[#18181b] p-6 text-center space-y-6 shadow-2xl">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D97706]/15 text-[#ffb77d]">
-            <Lock className="h-7 w-7 text-[#D97706]" />
+        <div className="rounded-xl border border-[#EC4899]/50 bg-[#3F465C] p-6 text-center space-y-6 shadow-2xl">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EC4899]/15 text-[#f472b6]">
+            <Lock className="h-7 w-7 text-[#EC4899]" />
           </div>
           <div className="space-y-2">
-            <h1 className="font-display text-xl font-bold text-[#e4e1e6]">
+            <h1 className="font-display text-xl font-bold text-[#e2e8f0]">
               Área Restrita · Administração
             </h1>
-            <p className="text-xs text-[#a1a1aa] leading-relaxed">
-              Para acessar o painel administrativo da CorteFino, é necessário realizar o login com uma conta Google autorizada de Administrador.
+            <p className="text-xs text-[#94a3b8] leading-relaxed">
+              Para acessar o painel administrativo da SalãoChic, é necessário realizar o login com uma conta Google autorizada de Administrador.
             </p>
           </div>
 
@@ -296,24 +368,24 @@ export default function AdminManagementView({
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[#e4e1e6] sm:text-3xl">
-            Administração CorteFino
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[#e2e8f0] sm:text-3xl">
+            Administração SalãoChic
           </h1>
-          <p className="mt-1 text-sm text-[#a1a1aa]">
+          <p className="mt-1 text-sm text-[#94a3b8]">
             Acompanhamento ao vivo de atendimentos, insumos, caixa, WhatsApp e Drive
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           {!isAdmin && isSignedIn && (
-            <span className="text-xs text-[#dbc2b0]">
+            <span className="text-xs text-[#cbd5e1]">
               Modo Demonstração · Login admin: {userEmail}
             </span>
           )}
           <button
             type="button"
             onClick={onOpenDriveSyncModal}
-            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-white transition-colors hover:bg-[#F59E0B] whitespace-nowrap shadow-sm"
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#EC4899] px-4 text-xs font-bold text-white transition-colors hover:bg-[#F472B6] whitespace-nowrap shadow-sm"
           >
             <FolderUp className="h-4 w-4 text-white" />
             <span>Salvar no Drive</span>
@@ -321,8 +393,8 @@ export default function AdminManagementView({
         </div>
       </div>
 
-      {/* Sub-navigation Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-white/8 pb-4">
+      {/* Sub-navigation Tabs + Global Date Filter */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-white/8 pb-4">
         {subTabs.map((tab) => {
           const active = activeSubTab === tab.id;
           return (
@@ -330,10 +402,10 @@ export default function AdminManagementView({
               key={tab.id}
               type="button"
               onClick={() => onChangeSubTab(tab.id)}
-              className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3.5 text-xs transition-colors whitespace-nowrap ${
                 active
-                  ? 'border-[#D97706] bg-[#D97706]/15 text-[#ffb77d]'
-                  : 'border-white/8 bg-[#18181b] text-[#a1a1aa] hover:border-white/20 hover:text-[#e4e1e6]'
+                  ? 'border-[#EC4899] bg-[#EC4899] text-black font-bold'
+                  : 'border-white/8 bg-[#3F465C] font-semibold text-[#94a3b8] hover:border-white/20 hover:text-[#e2e8f0]'
               }`}
             >
               {tab.icon}
@@ -346,18 +418,31 @@ export default function AdminManagementView({
             </button>
           );
         })}
+
+        <select
+          aria-label="Filtro global de data"
+          value={globalDateFilter}
+          onChange={(e) => setGlobalDateFilter(e.target.value as 'todos' | 'dia' | 'semana' | 'mes' | 'ano')}
+          className="h-10 rounded-lg border border-[#EC4899] bg-[#F472B6] px-3 text-xs font-semibold text-black focus:outline-none"
+        >
+          <option value="todos">Data: Todos</option>
+          <option value="dia">Data: Dia</option>
+          <option value="semana">Data: Semana</option>
+          <option value="mes">Data: Mês</option>
+          <option value="ano">Data: Ano</option>
+        </select>
       </div>
 
       {/* TAB 1: Próximos (Task & Appointment Workflow) */}
       {activeSubTab === 'proximos' && (
         <div className="space-y-4">
           {upcomingAppointments.length === 0 ? (
-            <div className="rounded-xl border border-white/8 bg-[#18181b] p-10 text-center">
+            <div className="rounded-xl border border-white/8 bg-[#3F465C] p-10 text-center">
               <CalendarClock className="mx-auto h-8 w-8 text-[#71717a]" />
-              <p className="mt-3 font-display text-base font-semibold text-[#e4e1e6]">
+              <p className="mt-3 font-display text-base font-semibold text-[#e2e8f0]">
                 Nenhum atendimento pendente na fila
               </p>
-              <p className="mt-1 text-xs text-[#a1a1aa]">
+              <p className="mt-1 text-xs text-[#94a3b8]">
                 Novos agendamentos feitos pelos clientes aparecem aqui em tempo real.
               </p>
             </div>
@@ -376,18 +461,18 @@ export default function AdminManagementView({
                 return (
                   <article
                     key={apt.id}
-                    className="flex flex-col justify-between gap-4 rounded-xl border border-white/8 bg-[#18181b] p-5"
+                    className="flex flex-col justify-between gap-4 rounded-xl border border-white/8 bg-[#3F465C] p-5"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2 border-b border-white/8 pb-2 text-xs">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono-tabular text-xs text-[#a1a1aa]">
+                          <span className="font-mono-tabular text-xs text-[#94a3b8]">
                             {apt.code} · {apt.date}
                           </span>
                           <span className={`font-mono-tabular text-[14.5px] font-extrabold px-2 py-0.5 rounded transition-colors ${
                             apt.status === 'em_atendimento'
-                              ? 'bg-[#D97706] text-black shadow-[0_0_12px_rgba(217,119,6,0.6)]'
-                              : 'bg-white/10 text-[#ffb77d]'
+                              ? 'bg-[#EC4899] text-black shadow-[0_0_12px_rgba(217,119,6,0.6)]'
+                              : 'bg-white/10 text-[#f472b6]'
                           }`}>
                             {apt.time}
                           </span>
@@ -396,7 +481,7 @@ export default function AdminManagementView({
                           <span className={`text-xs font-semibold px-2 py-0.5 rounded ${
                             apt.status === 'aguardando_sinal'
                               ? 'bg-amber-500/20 text-amber-400 font-bold'
-                              : 'text-[#a1a1aa]'
+                              : 'text-[#94a3b8]'
                           }`}>
                             Pendente
                           </span>
@@ -404,7 +489,7 @@ export default function AdminManagementView({
                           <span className={`text-xs font-semibold px-2 py-0.5 rounded ${
                             apt.status === 'concluido'
                               ? 'bg-emerald-500/20 text-emerald-400 font-bold'
-                              : 'text-[#a1a1aa]'
+                              : 'text-[#94a3b8]'
                           }`}>
                             Concluído
                           </span>
@@ -414,7 +499,7 @@ export default function AdminManagementView({
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="font-display text-base font-bold text-[#e4e1e6]">
+                            <h3 className="font-display text-base font-bold text-[#e2e8f0]">
                               {apt.serviceTitle}
                               {apt.addonTitle ? ` + ${apt.addonTitle}` : ''}
                             </h3>
@@ -429,27 +514,27 @@ export default function AdminManagementView({
                               </span>
                             )}
                           </div>
-                          <p className="mt-0.5 text-xs text-[#a1a1aa]">
-                            Cliente: <strong className="text-[#e4e1e6]">{apt.clientName}</strong> ·{' '}
+                          <p className="mt-0.5 text-xs text-[#94a3b8]">
+                            Cliente: <strong className="text-[#e2e8f0]">{apt.clientName}</strong> ·{' '}
                             <span className="font-mono-tabular">{apt.clientPhone}</span>
                           </p>
-                          <p className="text-xs text-[#a1a1aa]">
-                            Barbeiro: {apt.barberName}
+                          <p className="text-xs text-[#94a3b8]">
+                            Cabeleireira: {apt.barberName}
                           </p>
                         </div>
 
                         <div className="text-right">
-                          <div className="font-mono-tabular text-base font-bold text-[#e4e1e6]">
+                          <div className="font-mono-tabular text-base font-bold text-[#e2e8f0]">
                             {formatBRL(apt.totalAmount)}
                           </div>
-                          <div className="font-mono-tabular text-[11px] text-[#ffb77d]">
+                          <div className="font-mono-tabular text-[11px] text-[#f472b6]">
                             Sinal: {formatBRL(apt.depositAmount)}
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    {/* Workflow Action Buttons na ordem exata solicitada: Iniciar Cadeira, Concluído, Pendente, Cancelado, Cliente e Barbeiro */}
+                    {/* Workflow Action Buttons na ordem exata solicitada: Iniciar Cadeira, Concluído, Pendente, Cancelado, Cliente e Cabeleireira */}
                     <div className="space-y-2.5 border-t border-white/8 pt-3.5">
                       <div className="flex flex-wrap items-center gap-2">
                         {/* 1. Iniciar Cadeira */}
@@ -460,8 +545,8 @@ export default function AdminManagementView({
                           }
                           className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-all ${
                             apt.status === 'em_atendimento'
-                              ? 'bg-[#D97706] text-white shadow-[0_0_12px_rgba(217,119,6,0.6)]'
-                              : 'bg-[#D97706] text-white hover:bg-[#F59E0B]'
+                              ? 'bg-[#EC4899] text-white shadow-[0_0_12px_rgba(217,119,6,0.6)]'
+                              : 'bg-[#EC4899] text-white hover:bg-[#F472B6]'
                           }`}
                         >
                           <Play className="h-3.5 w-3.5 text-white" />
@@ -509,7 +594,7 @@ export default function AdminManagementView({
                           className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-all ${
                             apt.status === 'cancelado'
                               ? 'bg-rose-600 text-white'
-                              : 'border border-white/10 bg-[#131316] text-[#a1a1aa] hover:border-rose-500/40 hover:text-rose-400'
+                              : 'border border-white/10 bg-[#0F172A] text-[#94a3b8] hover:border-rose-500/40 hover:text-rose-400'
                           }`}
                         >
                           <XCircle className="h-3.5 w-3.5" />
@@ -522,23 +607,23 @@ export default function AdminManagementView({
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => onSendWhatsApp(apt, 'cliente')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs font-semibold text-[#dbc2b0] transition-colors hover:border-[#D97706]/50 hover:text-[#ffb77d]"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs font-semibold text-[#cbd5e1] transition-colors hover:border-[#EC4899]/50 hover:text-[#f472b6]"
                         >
-                          <MessageSquare className="h-3.5 w-3.5 text-[#D97706]" />
+                          <MessageSquare className="h-3.5 w-3.5 text-[#EC4899]" />
                           <span>Cliente</span>
                           <ExternalLink className="h-3 w-3 opacity-70" />
                         </a>
 
-                        {/* 6. Barbeiro (WhatsApp) */}
+                        {/* 6. Cabeleireira (WhatsApp) */}
                         <a
                           href={barberWaUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() => onSendWhatsApp(apt, 'barbeiro')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs font-semibold text-[#dbc2b0] transition-colors hover:border-[#D97706]/50 hover:text-[#ffb77d]"
+                          onClick={() => onSendWhatsApp(apt, 'cabeleireira')}
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs font-semibold text-[#cbd5e1] transition-colors hover:border-[#EC4899]/50 hover:text-[#f472b6]"
                         >
-                          <MessageSquare className="h-3.5 w-3.5 text-[#D97706]" />
-                          <span>Barbeiro</span>
+                          <MessageSquare className="h-3.5 w-3.5 text-[#EC4899]" />
+                          <span>Cabeleireira</span>
                           <ExternalLink className="h-3 w-3 opacity-70" />
                         </a>
                       </div>
@@ -555,16 +640,16 @@ export default function AdminManagementView({
       {activeSubTab === 'historico' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-[#e4e1e6]">
+            <h2 className="font-display text-lg font-semibold text-[#e2e8f0]">
               Histórico Recente
             </h2>
-            <span className="font-mono-tabular text-xs text-[#ffb77d]">
+            <span className="font-mono-tabular text-xs text-[#f472b6]">
               {historyAppointments.length} registros
             </span>
           </div>
 
           {historyAppointments.length === 0 ? (
-            <div className="rounded-xl border border-white/8 bg-[#18181b] p-10 text-center text-sm text-[#a1a1aa]">
+            <div className="rounded-xl border border-white/8 bg-[#3F465C] p-10 text-center text-sm text-[#94a3b8]">
               Nenhuma sessão concluída ou cancelada ainda.
             </div>
           ) : (
@@ -572,38 +657,38 @@ export default function AdminManagementView({
               {historyAppointments.map((apt) => (
                 <article
                   key={apt.id}
-                  className="space-y-3 rounded-xl border border-white/8 bg-[#18181b] p-5"
+                  className="space-y-3 rounded-xl border border-white/8 bg-[#3F465C] p-5"
                 >
-                  <div className="flex items-center justify-between text-xs text-[#a1a1aa]">
+                  <div className="flex items-center justify-between text-xs text-[#94a3b8]">
                     <span className="font-mono-tabular">
                       {apt.code} · {apt.date} · {apt.time}
                     </span>
-                    <span className="font-semibold text-[#e4e1e6]">
+                    <span className="font-semibold text-[#e2e8f0]">
                       {STATUS_LABELS[apt.status]}
                     </span>
                   </div>
 
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="font-display text-base font-bold text-[#e4e1e6]">
+                      <h3 className="font-display text-base font-bold text-[#e2e8f0]">
                         {apt.serviceTitle}
                       </h3>
-                      <p className="text-xs text-[#a1a1aa]">
-                        Barbeiro: {apt.barberName} · Cliente: {apt.clientName}
+                      <p className="text-xs text-[#94a3b8]">
+                        Cabeleireira: {apt.barberName} · Cliente: {apt.clientName}
                       </p>
                     </div>
-                    <span className="font-mono-tabular text-base font-bold text-[#e4e1e6]">
+                    <span className="font-mono-tabular text-base font-bold text-[#e2e8f0]">
                       {formatBRL(apt.totalAmount)}
                     </span>
                   </div>
 
                   {apt.loyaltyCredited && (
-                    <div className="flex items-center justify-between rounded-lg border border-[#D97706]/35 bg-[#D97706]/10 px-3.5 py-2.5 text-xs">
-                      <span className="flex items-center gap-2 font-medium text-[#ffb77d]">
+                    <div className="flex items-center justify-between rounded-lg border border-[#EC4899]/35 bg-[#EC4899]/10 px-3.5 py-2.5 text-xs">
+                      <span className="flex items-center gap-2 font-medium text-[#f472b6]">
                         <Sparkles className="h-3.5 w-3.5" />
                         +1 Selo de Fidelidade Adicionado!
                       </span>
-                      <span className="font-display font-bold tracking-wide text-[#ffb77d]">
+                      <span className="font-display font-bold tracking-wide text-[#f472b6]">
                         CREDITADO
                       </span>
                     </div>
@@ -620,25 +705,25 @@ export default function AdminManagementView({
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-display text-lg font-semibold text-[#e4e1e6]">
+              <h2 className="font-display text-lg font-semibold text-[#e2e8f0]">
                 Fila de Espera (Vagas Abertas)
               </h2>
-              <p className="text-xs text-[#a1a1aa]">
+              <p className="text-xs text-[#94a3b8]">
                 Clientes aguardando liberação de horários. Chame o cliente pelo WhatsApp para preencher a vaga.
               </p>
             </div>
-            <span className="font-mono-tabular text-xs text-[#ffb77d]">
+            <span className="font-mono-tabular text-xs text-[#f472b6]">
               {waitlist.length} na fila
             </span>
           </div>
 
           {waitlist.length === 0 ? (
-            <div className="rounded-xl border border-white/8 bg-[#18181b] p-10 text-center">
+            <div className="rounded-xl border border-white/8 bg-[#3F465C] p-10 text-center">
               <BellRing className="mx-auto h-8 w-8 text-[#71717a]" />
-              <p className="mt-3 font-display text-base font-semibold text-[#e4e1e6]">
+              <p className="mt-3 font-display text-base font-semibold text-[#e2e8f0]">
                 Nenhum cliente na fila de espera no momento
               </p>
-              <p className="mt-1 text-xs text-[#a1a1aa]">
+              <p className="mt-1 text-xs text-[#94a3b8]">
                 Quando clientes se cadastrarem pela agenda ou você registrar desistências, eles aparecerão aqui.
               </p>
             </div>
@@ -651,11 +736,11 @@ export default function AdminManagementView({
                 return (
                   <article
                     key={item.id}
-                    className="flex flex-col justify-between gap-4 rounded-xl border border-white/8 bg-[#18181b] p-5"
+                    className="flex flex-col justify-between gap-4 rounded-xl border border-white/8 bg-[#3F465C] p-5"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono-tabular font-semibold text-[#dbc2b0]">
+                        <span className="font-mono-tabular font-semibold text-[#cbd5e1]">
                           Data: {item.preferredDate} · {item.preferredPeriod}
                         </span>
                         <span
@@ -676,7 +761,7 @@ export default function AdminManagementView({
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="font-display text-base font-bold text-[#e4e1e6]">
+                            <h3 className="font-display text-base font-bold text-[#e2e8f0]">
                               {item.clientName}
                             </h3>
                             {item.classification === 'idoso' && (
@@ -690,14 +775,14 @@ export default function AdminManagementView({
                               </span>
                             )}
                           </div>
-                          <p className="mt-0.5 text-xs text-[#a1a1aa]">
-                            WhatsApp: <span className="font-mono-tabular text-[#dbc2b0]">{item.clientPhone}</span>
+                          <p className="mt-0.5 text-xs text-[#94a3b8]">
+                            WhatsApp: <span className="font-mono-tabular text-[#cbd5e1]">{item.clientPhone}</span>
                           </p>
-                          <p className="text-xs text-[#a1a1aa]">
-                            Serviço: <strong className="text-[#e4e1e6]">{item.serviceTitle}</strong> · Barbeiro: {item.barberName}
+                          <p className="text-xs text-[#94a3b8]">
+                            Serviço: <strong className="text-[#e2e8f0]">{item.serviceTitle}</strong> · Cabeleireira: {item.barberName}
                           </p>
                           {item.notes && (
-                            <p className="mt-1 text-xs italic text-[#dbc2b0]">
+                            <p className="mt-1 text-xs italic text-[#cbd5e1]">
                               &quot;{item.notes}&quot;
                             </p>
                           )}
@@ -711,7 +796,7 @@ export default function AdminManagementView({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => onNotifyWaitlist(item.id, 'Horário Liberado')}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#D97706] px-3.5 text-xs font-bold text-[#131316] transition-colors hover:bg-[#F59E0B]"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#EC4899] px-3.5 text-xs font-bold text-[#0F172A] transition-colors hover:bg-[#F472B6]"
                       >
                         <Send className="h-3.5 w-3.5" />
                         <span>Chamar para Vaga Aberta</span>
@@ -721,7 +806,7 @@ export default function AdminManagementView({
                         <button
                           type="button"
                           onClick={() => onUpdateWaitlistStatus(item.id, 'atendido')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs font-medium text-[#dbc2b0] hover:text-white"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs font-medium text-[#cbd5e1] hover:text-white"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
                           <span>Marcar Atendido</span>
@@ -732,7 +817,7 @@ export default function AdminManagementView({
                         <button
                           type="button"
                           onClick={() => onUpdateWaitlistStatus(item.id, 'cancelado')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs font-medium text-[#a1a1aa] hover:text-rose-400"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs font-medium text-[#94a3b8] hover:text-rose-400"
                         >
                           <XCircle className="h-3.5 w-3.5" />
                           <span>Remover</span>
@@ -752,27 +837,57 @@ export default function AdminManagementView({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-lg font-semibold text-[#e4e1e6]">
+              <h2 className="font-display text-lg font-semibold text-[#e2e8f0]">
                 Controle de Insumos & Estoque
               </h2>
-              <p className="text-xs text-[#a1a1aa]">
+              <p className="text-xs text-[#94a3b8]">
                 Baixa automática ao concluir atendimentos com serviços e adicionais.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowNewSupply((v) => !v)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F59E0B]"
-            >
-              <Plus className="h-4 w-4 text-white" />
-              <span>Novo Insumo</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filtro de data dos insumos"
+                value={supplyDateFilter}
+                onChange={(e) => setSupplyDateFilter(e.target.value as 'todos' | 'dia' | 'semana' | 'mes' | 'ano')}
+                className="h-10 rounded-lg border border-[#EC4899] bg-[#F472B6] px-2.5 text-xs font-semibold text-black focus:outline-none"
+              >
+                <option value="todos">Data: Todos</option>
+                <option value="dia">Data: Dia</option>
+                <option value="semana">Data: Semana</option>
+                <option value="mes">Data: Mês</option>
+                <option value="ano">Data: Ano</option>
+              </select>
+
+              <select
+                aria-label="Filtro de status dos insumos"
+                value={supplyStatusFilter}
+                onChange={(e) => setSupplyStatusFilter(e.target.value as 'todos' | 'baixo' | 'ok')}
+                className="h-10 rounded-lg border border-[#EC4899] bg-[#F472B6] px-2.5 text-xs font-semibold text-black focus:outline-none"
+              >
+                <option value="todos">Valor: Todos</option>
+                <option value="baixo">Estoque Baixo</option>
+                <option value="ok">Estoque OK</option>
+              </select>
+
+              <span className="inline-flex h-10 items-center rounded-lg border border-[#EC4899]/40 bg-[#0F172A] px-3 font-mono-tabular text-xs font-bold text-[#f472b6]">
+                Total Insumos: {formatBRL(filteredSuppliesTotal)}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setShowNewSupply((v) => !v)}
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#EC4899] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F472B6]"
+              >
+                <Plus className="h-4 w-4 text-white" />
+                <span>Novo Insumo</span>
+              </button>
+            </div>
           </div>
 
           {showNewSupply && (
             <form
               onSubmit={handleCreateSupply}
-              className="grid grid-cols-1 gap-3 rounded-xl border border-[#D97706]/40 bg-[#18181b] p-4 sm:grid-cols-6"
+              className="grid grid-cols-1 gap-3 rounded-xl border border-[#EC4899]/40 bg-[#3F465C] p-4 sm:grid-cols-6"
             >
               <input
                 type="text"
@@ -781,7 +896,7 @@ export default function AdminManagementView({
                 onChange={(e) =>
                   setSupplyForm((p) => ({ ...p, name: e.target.value }))
                 }
-                className="h-10 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs text-[#e4e1e6] sm:col-span-2"
+                className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0] sm:col-span-2"
               />
               <input
                 type="text"
@@ -790,7 +905,7 @@ export default function AdminManagementView({
                 onChange={(e) =>
                   setSupplyForm((p) => ({ ...p, category: e.target.value }))
                 }
-                className="h-10 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs text-[#e4e1e6]"
+                className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
               />
               <input
                 type="number"
@@ -799,7 +914,7 @@ export default function AdminManagementView({
                 onChange={(e) =>
                   setSupplyForm((p) => ({ ...p, quantity: e.target.value }))
                 }
-                className="font-mono-tabular h-10 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs text-[#e4e1e6]"
+                className="font-mono-tabular h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
               />
               <input
                 type="number"
@@ -808,20 +923,20 @@ export default function AdminManagementView({
                 onChange={(e) =>
                   setSupplyForm((p) => ({ ...p, minStock: e.target.value }))
                 }
-                className="font-mono-tabular h-10 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs text-[#e4e1e6]"
+                className="font-mono-tabular h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
               />
               <button
                 type="submit"
-                className="h-10 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F59E0B]"
+                className="h-10 rounded-lg bg-[#EC4899] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F472B6]"
               >
                 Salvar Item
               </button>
             </form>
           )}
 
-          <div className="overflow-x-auto rounded-xl border border-white/8 bg-[#18181b]">
+          <div className="overflow-x-auto rounded-xl border border-white/8 bg-[#3F465C]">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="border-b border-white/8 text-xs text-[#a1a1aa]">
+              <thead className="border-b border-white/8 text-xs text-[#94a3b8]">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Item</th>
                   <th className="px-4 py-3 font-semibold">Categoria</th>
@@ -831,12 +946,12 @@ export default function AdminManagementView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/6">
-                {supplies.map((item) => {
+                {filteredSupplies.map((item) => {
                   const isLow = item.quantity <= item.minStock;
                   return (
                     <tr key={item.id} className="hover:bg-white/[0.02]">
                       <td className="px-4 py-3.5">
-                        <div className="font-medium text-[#e4e1e6]">{item.name}</div>
+                        <div className="font-medium text-[#e2e8f0]">{item.name}</div>
                         {isLow && (
                           <div className="mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-[#ffb4ab]">
                             <AlertTriangle className="h-3 w-3" />
@@ -844,14 +959,14 @@ export default function AdminManagementView({
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-[#a1a1aa]">
+                      <td className="px-4 py-3.5 text-xs text-[#94a3b8]">
                         {item.category}
                       </td>
-                      <td className="font-mono-tabular px-4 py-3.5 text-right text-xs text-[#dbc2b0]">
+                      <td className="font-mono-tabular px-4 py-3.5 text-right text-xs text-[#cbd5e1]">
                         {formatBRL(item.unitCost)}
                       </td>
                       <td className="font-mono-tabular px-4 py-3.5 text-right font-bold">
-                        <span className={isLow ? 'text-[#ffb4ab]' : 'text-[#ffb77d]'}>
+                        <span className={isLow ? 'text-[#ffb4ab]' : 'text-[#f472b6]'}>
                           {item.quantity} {item.unit}
                         </span>
                       </td>
@@ -871,7 +986,7 @@ export default function AdminManagementView({
                                   onDeleteSupply(item.id);
                                 }
                               }}
-                              className="mr-1 flex h-8 w-8 items-center justify-center rounded-md border border-white/10 bg-[#131316] text-[#a1a1aa] transition-colors hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-400"
+                              className="mr-1 flex h-8 w-8 items-center justify-center rounded-md border border-white/10 bg-[#0F172A] text-[#94a3b8] transition-colors hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-400"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -880,7 +995,7 @@ export default function AdminManagementView({
                             type="button"
                             aria-label={`Diminuir ${item.name}`}
                             onClick={() => onAdjustSupply(item.id, -1)}
-                            className="flex h-8 w-8 items-center justify-center rounded-md border border-white/10 bg-[#131316] text-[#e4e1e6] hover:border-[#D97706]/50"
+                            className="flex h-8 w-8 items-center justify-center rounded-md border border-white/10 bg-[#0F172A] text-[#e2e8f0] hover:border-[#EC4899]/50"
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
@@ -888,7 +1003,7 @@ export default function AdminManagementView({
                             type="button"
                             aria-label={`Aumentar ${item.name}`}
                             onClick={() => onAdjustSupply(item.id, 1)}
-                            className="flex h-8 w-8 items-center justify-center rounded-md border border-white/10 bg-[#131316] text-[#e4e1e6] hover:border-[#D97706]/50"
+                            className="flex h-8 w-8 items-center justify-center rounded-md border border-white/10 bg-[#0F172A] text-[#e2e8f0] hover:border-[#EC4899]/50"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
@@ -907,50 +1022,90 @@ export default function AdminManagementView({
       {activeSubTab === 'caixa' && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-white/8 bg-[#18181b] p-4">
-              <p className="text-xs text-[#a1a1aa]">Receita Bruta</p>
-              <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#ffb77d]">
+            <div className="rounded-xl border border-white/8 bg-[#3F465C] p-4">
+              <p className="text-xs text-[#94a3b8]">Receita Bruta</p>
+              <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#f472b6]">
                 {formatBRL(totalEntradas)}
               </p>
             </div>
-            <div className="rounded-xl border border-white/8 bg-[#18181b] p-4">
-              <p className="text-xs text-[#a1a1aa]">Sinais PIX (20%)</p>
-              <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#e4e1e6]">
+            <div className="rounded-xl border border-white/8 bg-[#3F465C] p-4">
+              <p className="text-xs text-[#94a3b8]">Sinais PIX (20%)</p>
+              <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#e2e8f0]">
                 {formatBRL(totalSinaisPix)}
               </p>
             </div>
-            <div className="rounded-xl border border-white/8 bg-[#18181b] p-4">
-              <p className="text-xs text-[#a1a1aa]">Despesas / Saídas</p>
+            <div className="rounded-xl border border-white/8 bg-[#3F465C] p-4">
+              <p className="text-xs text-[#94a3b8]">Despesas / Saídas</p>
               <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#ffb4ab]">
-                {formatBRL(totalDespesas)}
+                {formatBRL(totalDespesasComInsumos)}
+              </p>
+              <p className="mt-1 text-[11px] text-[#cbd5e1]">
+                Inclui {formatBRL(totalInsumosValor)} em insumos
               </p>
             </div>
-            <div className="rounded-xl border border-[#D97706]/40 bg-[#18181b] p-4">
-              <p className="text-xs text-[#dbc2b0]">Saldo Líquido em Caixa</p>
-              <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#e4e1e6]">
+            <div className="rounded-xl border border-[#EC4899]/40 bg-[#3F465C] p-4">
+              <p className="text-xs text-[#cbd5e1]">Saldo Líquido em Caixa</p>
+              <p className="font-mono-tabular mt-1 text-2xl font-bold text-[#e2e8f0]">
                 {formatBRL(saldoLiquido)}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold text-[#e4e1e6]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-base font-semibold text-[#e2e8f0]">
               Movimentações Financeiras
             </h2>
-            <button
-              type="button"
-              onClick={() => setShowNewTx((v) => !v)}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F59E0B]"
-            >
-              <Plus className="h-4 w-4 text-white" />
-              <span>Lançar Movimentação</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filtro de data do caixa"
+                value={cashDateFilter}
+                onChange={(e) => setCashDateFilter(e.target.value as 'todos' | 'dia' | 'semana' | 'mes' | 'ano')}
+                className="h-10 rounded-lg border border-[#EC4899] bg-[#F472B6] px-2.5 text-xs font-semibold text-black focus:outline-none"
+              >
+                <option value="todos">Data: Todos</option>
+                <option value="dia">Data: Dia</option>
+                <option value="semana">Data: Semana</option>
+                <option value="mes">Data: Mês</option>
+                <option value="ano">Data: Ano</option>
+              </select>
+
+              <select
+                aria-label="Filtro de tipo do caixa"
+                value={cashTypeFilter}
+                onChange={(e) => setCashTypeFilter(e.target.value as 'todos' | 'entrada' | 'saida' | 'saldo')}
+                className="h-10 rounded-lg border border-[#EC4899] bg-[#F472B6] px-2.5 text-xs font-semibold text-black focus:outline-none"
+              >
+                <option value="todos">Valor: Todos</option>
+                <option value="entrada">Entrada</option>
+                <option value="saida">Saída</option>
+                <option value="saldo">Saldo</option>
+              </select>
+
+              <span className="inline-flex h-10 items-center rounded-lg border border-white/10 bg-[#0F172A] px-2.5 font-mono-tabular text-[11px] font-semibold text-emerald-300">
+                Entrada: {formatBRL(filteredCashEntradas)}
+              </span>
+              <span className="inline-flex h-10 items-center rounded-lg border border-white/10 bg-[#0F172A] px-2.5 font-mono-tabular text-[11px] font-semibold text-rose-300">
+                Saída: {formatBRL(filteredCashSaidas)}
+              </span>
+              <span className="inline-flex h-10 items-center rounded-lg border border-[#EC4899]/40 bg-[#0F172A] px-2.5 font-mono-tabular text-[11px] font-bold text-[#f472b6]">
+                Saldo: {formatBRL(filteredCashSaldo)}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setShowNewTx((v) => !v)}
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#EC4899] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F472B6]"
+              >
+                <Plus className="h-4 w-4 text-white" />
+                <span>Lançar Movimentação</span>
+              </button>
+            </div>
           </div>
 
           {showNewTx && (
             <form
               onSubmit={handleCreateTx}
-              className="grid grid-cols-1 gap-3 rounded-xl border border-[#D97706]/40 bg-[#18181b] p-4 sm:grid-cols-5"
+              className="grid grid-cols-1 gap-3 rounded-xl border border-[#EC4899]/40 bg-[#3F465C] p-4 sm:grid-cols-5"
             >
               <input
                 type="text"
@@ -959,7 +1114,7 @@ export default function AdminManagementView({
                 onChange={(e) =>
                   setTxForm((p) => ({ ...p, description: e.target.value }))
                 }
-                className="h-10 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs text-[#e4e1e6] sm:col-span-2"
+                className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0] sm:col-span-2"
               />
               <select
                 value={txForm.type}
@@ -969,7 +1124,7 @@ export default function AdminManagementView({
                     type: e.target.value as CashTransaction['type'],
                   }))
                 }
-                className="h-10 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs text-[#e4e1e6]"
+                className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
               >
                 <option value="venda_produto">Venda de Produto</option>
                 <option value="entrada_saldo">Saldo Atendimento</option>
@@ -983,20 +1138,20 @@ export default function AdminManagementView({
                 onChange={(e) =>
                   setTxForm((p) => ({ ...p, amount: e.target.value }))
                 }
-                className="font-mono-tabular h-10 rounded-lg border border-white/10 bg-[#131316] px-3 text-xs text-[#e4e1e6]"
+                className="font-mono-tabular h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
               />
               <button
                 type="submit"
-                className="h-10 rounded-lg bg-[#D97706] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F59E0B]"
+                className="h-10 rounded-lg bg-[#EC4899] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F472B6]"
               >
                 Registrar
               </button>
             </form>
           )}
 
-          <div className="overflow-x-auto rounded-xl border border-white/8 bg-[#18181b]">
+          <div className="overflow-x-auto rounded-xl border border-white/8 bg-[#3F465C]">
             <table className="w-full min-w-[580px] text-left text-sm">
-              <thead className="border-b border-white/8 text-xs text-[#a1a1aa]">
+              <thead className="border-b border-white/8 text-xs text-[#94a3b8]">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Descrição</th>
                   <th className="px-4 py-3 font-semibold">Método</th>
@@ -1006,18 +1161,18 @@ export default function AdminManagementView({
               <tbody className="divide-y divide-white/6">
                 {transactions.map((tx) => (
                   <tr key={tx.id}>
-                    <td className="px-4 py-3 text-[#e4e1e6]">
+                    <td className="px-4 py-3 text-[#e2e8f0]">
                       <div>{tx.description}</div>
                       <div className="font-mono-tabular text-[11px] text-[#71717a]">
                         {new Date(tx.createdAtIso).toLocaleString('pt-BR')}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#dbc2b0]">
+                    <td className="px-4 py-3 text-xs text-[#cbd5e1]">
                       {tx.method}
                     </td>
                     <td
                       className={`font-mono-tabular px-4 py-3 text-right font-bold ${
-                        tx.type === 'despesa' ? 'text-[#ffb4ab]' : 'text-[#ffb77d]'
+                        tx.type === 'despesa' ? 'text-[#ffb4ab]' : 'text-[#f472b6]'
                       }`}
                     >
                       {tx.type === 'despesa' ? '- ' : '+ '}
@@ -1031,40 +1186,40 @@ export default function AdminManagementView({
         </div>
       )}
 
-      {/* TAB 5: Central WhatsApp (Clientes & Barbeiros) */}
+      {/* TAB 5: Central WhatsApp (Clientes & Cabeleireiras) */}
       {activeSubTab === 'whatsapp' && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-white/8 bg-[#18181b] p-5">
-            <h2 className="font-display text-base font-bold text-[#e4e1e6]">
+          <div className="rounded-xl border border-white/8 bg-[#3F465C] p-5">
+            <h2 className="font-display text-base font-bold text-[#e2e8f0]">
               Fluxo Integrado de Notificações WhatsApp
             </h2>
-            <p className="mt-1 text-xs text-[#a1a1aa]">
-              Cada reserva gera automaticamente mensagens formatadas para o <strong>Cliente</strong> (comprovante + saldo) e para o <strong>Barbeiro</strong> (alerta de cadeira). Quando a variável de ambiente do Webhook API estiver configurada, o disparo ocorre em segundo plano; caso contrário, os links instantâneos ficam disponíveis aqui.
+            <p className="mt-1 text-xs text-[#94a3b8]">
+              Cada reserva gera automaticamente mensagens formatadas para o <strong>Cliente</strong> (comprovante + saldo) e para o <strong>Cabeleireira</strong> (alerta de cadeira). Quando a variável de ambiente do Webhook API estiver configurada, o disparo ocorre em segundo plano; caso contrário, os links instantâneos ficam disponíveis aqui.
             </p>
           </div>
 
           {whatsappLogs.length === 0 ? (
-            <div className="rounded-xl border border-white/8 bg-[#18181b] p-10 text-center text-sm text-[#a1a1aa]">
-              Nenhuma notificação WhatsApp disparada ainda nesta sessão. Confirme um agendamento ou clique em &quot;WhatsApp Cliente / Barbeiro&quot; na aba Próximos.
+            <div className="rounded-xl border border-white/8 bg-[#3F465C] p-10 text-center text-sm text-[#94a3b8]">
+              Nenhuma notificação WhatsApp disparada ainda nesta sessão. Confirme um agendamento ou clique em &quot;WhatsApp Cliente / Cabeleireira&quot; na aba Próximos.
             </div>
           ) : (
             <div className="space-y-3">
               {whatsappLogs.map((log) => (
                 <div
                   key={log.id}
-                  className="flex flex-col justify-between gap-3 rounded-xl border border-white/8 bg-[#18181b] p-4 sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-white/8 bg-[#3F465C] p-4 sm:flex-row sm:items-center"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-semibold text-[#ffb77d]">
-                        {log.recipientRole === 'cliente' ? 'Cliente' : 'Barbeiro'}:{' '}
+                      <span className="font-semibold text-[#f472b6]">
+                        {log.recipientRole === 'cliente' ? 'Cliente' : 'Cabeleireira'}:{' '}
                         {log.recipientName}
                       </span>
-                      <span className="font-mono-tabular text-[#a1a1aa]">
+                      <span className="font-mono-tabular text-[#94a3b8]">
                         · {log.recipientPhone} · {log.channel === 'webhook' ? 'API Webhook' : 'wa.me'}
                       </span>
                     </div>
-                    <p className="line-clamp-2 text-xs text-[#dbc2b0]">
+                    <p className="line-clamp-2 text-xs text-[#cbd5e1]">
                       {log.messagePreview}
                     </p>
                   </div>
@@ -1073,7 +1228,7 @@ export default function AdminManagementView({
                     href={log.waMeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-[#D97706]/45 bg-[#131316] px-3.5 text-xs font-semibold text-[#ffb77d] hover:bg-[#D97706]/15"
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-[#EC4899]/45 bg-[#0F172A] px-3.5 text-xs font-semibold text-[#f472b6] hover:bg-[#EC4899]/15"
                   >
                     <span>Abrir WhatsApp</span>
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -1089,17 +1244,17 @@ export default function AdminManagementView({
       {activeSubTab === 'drive' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Clube VIP Loyalty Card */}
-          <div className="space-y-4 rounded-xl border border-[#D97706]/45 bg-[#18181b] p-6 lg:col-span-5">
+          <div className="space-y-4 rounded-xl border border-[#EC4899]/45 bg-[#3F465C] p-6 lg:col-span-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold tracking-wider text-[#ffb77d] uppercase">
-                  Clube VIP CorteFino
+                <p className="text-xs font-semibold tracking-wider text-[#f472b6] uppercase">
+                  Clube VIP SalãoChic
                 </p>
-                <h2 className="mt-1 font-display text-xl font-bold text-[#e4e1e6]">
+                <h2 className="mt-1 font-display text-xl font-bold text-[#e2e8f0]">
                   Nível {userTier}
                 </h2>
               </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#F59E0B]/45 bg-[#D97706]/15 text-[#F59E0B]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#F472B6]/45 bg-[#EC4899]/15 text-[#F472B6]">
                 <Award className="h-5 w-5" />
               </div>
             </div>
@@ -1112,8 +1267,8 @@ export default function AdminManagementView({
                     key={idx}
                     className={`flex h-12 items-center justify-center rounded-lg border font-mono-tabular text-xs font-bold ${
                       earned
-                        ? 'border-[#D97706] bg-[#D97706] text-[#131316]'
-                        : 'border-white/10 bg-[#131316] text-[#71717a]'
+                        ? 'border-[#EC4899] bg-[#EC4899] text-[#0F172A]'
+                        : 'border-white/10 bg-[#0F172A] text-[#71717a]'
                     }`}
                   >
                     {idx + 1}
@@ -1124,44 +1279,44 @@ export default function AdminManagementView({
 
             <div className="space-y-2 border-t border-white/8 pt-4">
               <div className="flex justify-between text-xs">
-                <span className="text-[#a1a1aa]">Selos acumulados</span>
-                <span className="font-mono-tabular font-bold text-[#ffb77d]">
+                <span className="text-[#94a3b8]">Selos acumulados</span>
+                <span className="font-mono-tabular font-bold text-[#f472b6]">
                   {userStamps} selos
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[#131316]">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[#0F172A]">
                 <div
-                  className="h-full bg-[#D97706] transition-all"
+                  className="h-full bg-[#EC4899] transition-all"
                   style={{ width: `${Math.min(100, (progressStamps / 10) * 100)}%` }}
                 />
               </div>
-              <p className="text-xs text-[#a1a1aa]">
-                Complete 10 selos para desbloquear 1 Corte Cortesia na CorteFino.
+              <p className="text-xs text-[#94a3b8]">
+                Complete 10 selos para desbloquear 1 Corte Cortesia na SalãoChic.
               </p>
             </div>
           </div>
 
           {/* Google Drive Backup & Antigravity Handoff */}
-          <div className="space-y-4 rounded-xl border border-white/8 bg-[#18181b] p-6 lg:col-span-7">
+          <div className="space-y-4 rounded-xl border border-white/8 bg-[#3F465C] p-6 lg:col-span-7">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold text-[#ffb77d] uppercase">
+                <p className="text-xs font-semibold text-[#f472b6] uppercase">
                   Google Drive & Antigravity
                 </p>
-                <h2 className="mt-1 font-display text-xl font-bold text-[#e4e1e6]">
+                <h2 className="mt-1 font-display text-xl font-bold text-[#e2e8f0]">
                   Pasta: {DRIVE_FOLDER_NAME}
                 </h2>
-                <p className="mt-1 text-xs text-[#a1a1aa]">
+                <p className="mt-1 text-xs text-[#94a3b8]">
                   Salva toda a estrutura criada (JSON completo do sistema, especificação técnica de handoff para o Antigravity e relatório financeiro CSV) diretamente no seu Google Drive.
                 </p>
               </div>
             </div>
 
             {!isSignedIn ? (
-              <div className="space-y-3 rounded-lg border border-white/8 bg-[#131316] p-4">
-                <p className="text-xs text-[#dbc2b0]">
+              <div className="space-y-3 rounded-lg border border-white/8 bg-[#0F172A] p-4">
+                <p className="text-xs text-[#cbd5e1]">
                   Conecte sua conta Google para criar a pasta{' '}
-                  <strong className="text-[#ffb77d]">{DRIVE_FOLDER_NAME}</strong> no seu Drive.
+                  <strong className="text-[#f472b6]">{DRIVE_FOLDER_NAME}</strong> no seu Drive.
                 </p>
                 <GoogleSignInButton
                   onClick={onGoogleLogin}
@@ -1174,7 +1329,7 @@ export default function AdminManagementView({
                 <button
                   type="button"
                   onClick={onOpenDriveSyncModal}
-                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#D97706] px-5 text-sm font-bold text-white shadow-sm hover:bg-[#F59E0B]"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#EC4899] px-5 text-sm font-bold text-white shadow-sm hover:bg-[#F472B6]"
                 >
                   <FolderUp className="h-4 w-4 text-white" />
                   <span>Salvar Estrutura em {DRIVE_FOLDER_NAME}</span>
@@ -1187,9 +1342,9 @@ export default function AdminManagementView({
                 )}
 
                 {driveSyncResult && (
-                  <div className="space-y-3 rounded-lg border border-[#D97706]/40 bg-[#131316] p-4">
+                  <div className="space-y-3 rounded-lg border border-[#EC4899]/40 bg-[#0F172A] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 text-xs font-semibold text-[#ffb77d]">
+                      <span className="flex items-center gap-1.5 text-xs font-semibold text-[#f472b6]">
                         <CheckCircle2 className="h-4 w-4" />
                         Estrutura salva com sucesso no Google Drive!
                       </span>
@@ -1197,7 +1352,7 @@ export default function AdminManagementView({
                         href={driveSyncResult.folderUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#e4e1e6] underline hover:text-[#ffb77d]"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#e2e8f0] underline hover:text-[#f472b6]"
                       >
                         <span>Abrir Pasta no Drive</span>
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -1208,7 +1363,7 @@ export default function AdminManagementView({
                       {driveSyncResult.files.map((file) => (
                         <li
                           key={file.id}
-                          className="flex items-center justify-between gap-2 text-[#dbc2b0]"
+                          className="flex items-center justify-between gap-2 text-[#cbd5e1]"
                         >
                           <span className="truncate">{file.name}</span>
                           {file.webViewLink && (
@@ -1216,7 +1371,7 @@ export default function AdminManagementView({
                               href={file.webViewLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="shrink-0 text-[#ffb77d] hover:underline"
+                              className="shrink-0 text-[#f472b6] hover:underline"
                             >
                               Abrir
                             </a>

@@ -1,4 +1,4 @@
-# Security Specification — CorteFino Firestore Rules
+﻿# Security Specification — SalãoChic Firestore Rules
 
 ## 1. Data Invariants
 1. **Default Deny**: All paths not explicitly matched are denied read and write access.

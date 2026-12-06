@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {
   AppointmentRecord,
@@ -81,7 +81,7 @@ async function findOrCreateCorteFinoFolder(token: string): Promise<{
         name: DRIVE_FOLDER_NAME,
         mimeType: 'application/vnd.google-apps.folder',
         description:
-          'Estrutura completa do aplicativo CorteFino (Barbearia Gestão & Agendamento Online V1) pronta para continuidade no Antigravity.',
+          'Estrutura completa do aplicativo SalãoChic (Barbearia Gestão & Agendamento Online V1) pronta para continuidade no Antigravity.',
       }),
     }
   );
@@ -110,7 +110,7 @@ async function upsertMultipartFile(
   );
 
   const existingId = existing.files?.[0]?.id as string | undefined;
-  const boundary = 'cortefino_drive_boundary_v1';
+  const boundary = 'SalãoChic_drive_boundary_v1';
   const metadata = existingId
     ? { name: fileName, mimeType }
     : { name: fileName, mimeType, parents: [folderId] };
@@ -149,12 +149,12 @@ export function buildAntigravityHandoffMarkdown(payload: DriveSyncPayload): stri
     .filter((t) => t.type !== 'despesa')
     .reduce((acc, t) => acc + t.amount, 0);
 
-  return `# CorteFino — Especificação Estruturada & Handoff Antigravity (V1)
+  return `# SalãoChic — Especificação Estruturada & Handoff Antigravity (V1)
 
 > Exportado automaticamente para a pasta **${DRIVE_FOLDER_NAME}** em ${new Date().toLocaleString('pt-BR')}.
 
 ## 1. Identidade & Design System (Obsidian & Amber Barber Craft)
-- **Marca**: CorteFino Barbearia
+- **Marca**: SalãoChic
 - **Paleta Principal**:
   - Canvas Obsidiana: \`#131316\`
   - Superfície / Cartões: \`#18181B\` / \`#1B1B1E\`
@@ -165,14 +165,14 @@ export function buildAntigravityHandoffMarkdown(payload: DriveSyncPayload): stri
 ## 2. Módulos Funcionais Criados
 1. **Acesso & Clube do Cavalheiro**: Oferta Combo Real (\`R$ 79,90\`), autenticação Google/WhatsApp e contagem de selos VIP.
 2. **Catálogo de Serviços**: Busca, filtros por categoria e seleção múltipla com barra inferior resumida.
-3. **Agendamento Online**: Grade de horários com bloqueio de conflitos em \`/booked_slots\`, seleção de barbeiro e adicionais (*Pomada Efeito Matte*).
+3. **Agendamento Online**: Grade de horários com bloqueio de conflitos em \`/booked_slots\`, seleção de cabeleireira e adicionais (*Pomada Efeito Matte*).
 4. **Pagamento Sinal PIX (20%)**: Geração dinâmica de QR Code EMVCo BR Code via \`/api/pix\` + contagem regressiva de 10 minutos + lançamento no Caixa.
-5. **Notificações WhatsApp (Clientes & Barbeiros)**: Rota \`/api/whatsapp/notify\` preparada para Webhook (Evolution API / Meta Cloud API) com fallback instantâneo \`wa.me\` e auditoria em \`/whatsapp_logs\`.
+5. **Notificações WhatsApp (Clientes & Cabeleireiras)**: Rota \`/api/whatsapp/notify\` preparada para Webhook (Evolution API / Meta Cloud API) com fallback instantâneo \`wa.me\` e auditoria em \`/whatsapp_logs\`.
 6. **Painel Administrativo**: Fluxo operacional (*Próximos*, *Histórico*, *Insumos* com baixa automática, *Caixa* financeiro e *Drive Sync*).
 
 ## 3. Resumo Atual da Operação
 - Serviços cadastrados: **${payload.services.length}**
-- Barbeiros ativos: **${payload.barbers.length}**
+- Cabeleireiras ativos: **${payload.barbers.length}**
 - Agendamentos registrados: **${payload.appointments.length}**
 - Itens de estoque monitorados: **${payload.supplies.length}**
 - Receita acumulada no Caixa: **R$ ${totalRevenue.toFixed(2)}**
@@ -180,8 +180,8 @@ export function buildAntigravityHandoffMarkdown(payload: DriveSyncPayload): stri
 
 ## 4. Próximos Passos no Antigravity
 1. Configurar \`WHATSAPP_API_URL\` e \`WHATSAPP_API_TOKEN\` no ambiente de produção para disparo automático sem interação manual.
-2. Substituir \`CORTEFINO_PIX_KEY\` pela chave PIX real da barbearia e conectar webhook bancário (Efí / Mercado Pago / Asaas) para baixa automática do sinal.
-3. Expandir regras de comissão por barbeiro no módulo **Caixa** usando a coleção \`/transactions\`.
+2. Substituir \`SalãoChic_PIX_KEY\` pela chave PIX real da barbearia e conectar webhook bancário (Efí / Mercado Pago / Asaas) para baixa automática do sinal.
+3. Expandir regras de comissão por cabeleireira no módulo **Caixa** usando a coleção \`/transactions\`.
 `;
 }
 
@@ -193,7 +193,7 @@ export function buildOperationalCsv(payload: DriveSyncPayload, specificDate?: st
     'Cliente',
     'Classificacao',
     'Telefone',
-    'Barbeiro',
+    'Cabeleireira',
     'Servico',
     'Adicional',
     'Total_BRL',
@@ -202,7 +202,7 @@ export function buildOperationalCsv(payload: DriveSyncPayload, specificDate?: st
     'Metodo',
     'Status',
     'WhatsApp_Cliente',
-    'WhatsApp_Barbeiro',
+    'WhatsApp_Cabeleireira',
   ].join(',');
 
   const filteredAppointments = specificDate
@@ -241,7 +241,7 @@ export async function syncCorteFinoStructureToDrive(
 
   const structuredJson = JSON.stringify(
     {
-      app: 'CorteFino',
+      app: 'SalãoChic',
       version: '1.0.0',
       exportedAt: new Date().toISOString(),
       targetIde: 'Antigravity',
@@ -268,7 +268,7 @@ export async function syncCorteFinoStructureToDrive(
     upsertMultipartFile(
       token,
       folder.id,
-      '01_Estrutura_Sistema_CorteFino.json',
+      '01_Estrutura_Sistema_SalãoChic.json',
       'application/json',
       structuredJson
     ),

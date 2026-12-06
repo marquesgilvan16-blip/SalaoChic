@@ -1,0 +1,60 @@
+{
+  "project": "SalãoChic",
+  "domain": "Beauty Salon & Services",
+  "services": [
+    {
+      "id": "cabelos",
+      "category": "Cabelos",
+      "title": "Cabelos",
+      "description": "Corte, Escova & Tratamento",
+      "price": "R$ 120",
+      "duration": "60 min",
+      "image": "/src/assets/images/service_cabelos_1796386457603.jpg"
+    },
+    {
+      "id": "manicure",
+      "category": "Manicure",
+      "title": "Manicure",
+      "description": "Manicure Completa & Esmaltação em Gel",
+      "price": "R$ 75",
+      "duration": "45 min",
+      "image": "/src/assets/images/service_manicure_1796386458500.jpg"
+    },
+    {
+      "id": "pedicure",
+      "category": "Pedicure",
+      "title": "Pedicure",
+      "description": "Pedicure Spa & Cuidados dos Pés",
+      "price": "R$ 85",
+      "duration": "50 min",
+      "image": "/src/assets/images/service_pedicure_1796386457757.jpg"
+    },
+    {
+      "id": "estetica-facial",
+      "category": "Estética Facial",
+      "title": "Estética Facial",
+      "description": "Estética Facial & Limpeza de Pele",
+      "price": "R$ 160",
+      "duration": "60 min",
+      "image": "/src/assets/images/service_estetica_facial_1796386458710.jpg"
+    },
+    {
+      "id": "maquiagem",
+      "category": "Maquiagem",
+      "title": "Maquiagem",
+      "description": "Maquiagem Social & Eventos",
+      "price": "R$ 180",
+      "duration": "75 min",
+      "image": "/src/assets/images/service_maquiagem_1796386458917.jpg"
+    },
+    {
+      "id": "depilacao",
+      "category": "Depilação",
+      "title": "Depilação",
+      "description": "Depilação com Cera Morna & Cuidado Suave",
+      "price": "R$ 90",
+      "duration": "40 min",
+      "image": "/src/assets/images/service_depilacao_1796386458731.jpg"
+    }
+  ]
+}

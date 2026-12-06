@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
@@ -21,18 +21,18 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'CorteFino — Barbearia & Gestão Inteligente',
+  title: 'SalãoChic — Beleza, Estética & Gestão Inteligente',
   description:
-    'Sistema de agendamento online, gestão operacional, notificações via WhatsApp e integração com Google Drive para a barbearia CorteFino.',
+    'Sistema de agendamento online, gestão operacional, notificações via WhatsApp e integração com Google Drive para a SalãoChic.',
   openGraph: {
-    title: 'CorteFino — Barbearia & Gestão Inteligente',
+    title: 'SalãoChic — Beleza, Estética & Gestão Inteligente',
     description:
-      'Agendamento online com sinal PIX 20%, notificações via WhatsApp para clientes e barbeiros, insumos, caixa e Clube VIP.',
+      'Agendamento online com sinal PIX 20%, notificações via WhatsApp para clientes e cabeleireiras, insumos, caixa e Clube VIP.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CorteFino — Barbearia & Gestão Inteligente',
+    title: 'SalãoChic — Beleza, Estética & Gestão Inteligente',
     description:
       'Agendamento online com sinal PIX 20%, notificações via WhatsApp e gestão completa para barbearia.',
   },
@@ -50,7 +50,7 @@ export default function RootLayout({
     >
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#131316] text-[#e4e1e6] selection:bg-[#D97706]/30 selection:text-[#ffb77d]"
+        className="min-h-screen bg-[#0F172A] text-[#e2e8f0] selection:bg-[#EC4899]/30 selection:text-[#f472b6]"
       >
         {children}
       </body>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
@@ -26,7 +26,7 @@ import {
 } from '@/lib/types';
 
 interface WhatsAppDispatchSummary {
-  role: 'cliente' | 'barbeiro';
+  role: 'cliente' | 'cabeleireira';
   recipientName: string;
   phone: string;
   waMeUrl: string;
@@ -72,7 +72,7 @@ export default function PixPaymentView({
   const [discountPercent, setDiscountPercent] = useState<number>(10);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [brCode, setBrCode] = useState<string>(
-    '00020126580014br.gov.bcb.pix0136cortefino.reservas@barbearia.com.br'
+    '00020126580014br.gov.bcb.pix0136SalãoChic.reservas@barbearia.com.br'
   );
   const [copied, setCopied] = useState(false);
 
@@ -103,7 +103,7 @@ export default function PixPaymentView({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             amount: depositAmount > 0 ? depositAmount : 20.6,
-            code: 'CORTEFINO',
+            code: 'SalãoChic',
           }),
         });
         if (!res.ok) return;
@@ -141,19 +141,19 @@ export default function PixPaymentView({
   if (confirmedAppointment) {
     return (
       <div className="mx-auto max-w-2xl space-y-6">
-        <div className="rounded-xl border border-[#D97706]/50 bg-[#18181b] p-6 shadow-[0_0_28px_-6px_rgba(217,119,6,0.28)]">
+        <div className="rounded-xl border border-[#EC4899]/50 bg-[#3F465C] p-6 shadow-[0_0_28px_-6px_rgba(217,119,6,0.28)]">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#D97706] text-[#131316]">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EC4899] text-[#0F172A]">
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-mono-tabular text-xs font-semibold text-[#ffb77d]">
+              <p className="font-mono-tabular text-xs font-semibold text-[#f472b6]">
                 Reserva {confirmedAppointment.code} · Confirmada
               </p>
-              <h1 className="mt-1 font-display text-2xl font-bold text-[#e4e1e6]">
-                Cadeira Garantida na CorteFino
+              <h1 className="mt-1 font-display text-2xl font-bold text-[#e2e8f0]">
+                Cadeira Garantida na SalãoChic
               </h1>
-              <p className="mt-1 text-sm text-[#a1a1aa]">
+              <p className="mt-1 text-sm text-[#94a3b8]">
                 {confirmedAppointment.serviceTitle}
                 {confirmedAppointment.addonTitle
                   ? ` + ${confirmedAppointment.addonTitle}`
@@ -164,24 +164,24 @@ export default function PixPaymentView({
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-3 rounded-lg border border-white/8 bg-[#131316] p-4 sm:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-3 rounded-lg border border-white/8 bg-[#0F172A] p-4 sm:grid-cols-3">
             <div>
-              <p className="text-[11px] text-[#a1a1aa]">Total do Ritual</p>
-              <p className="font-mono-tabular text-base font-bold text-[#e4e1e6]">
+              <p className="text-[11px] text-[#94a3b8]">Total do Ritual</p>
+              <p className="font-mono-tabular text-base font-bold text-[#e2e8f0]">
                 {formatBRL(confirmedAppointment.totalAmount)}
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-[#a1a1aa]">
+              <p className="text-[11px] text-[#94a3b8]">
                 Sinal ({confirmedAppointment.paymentMethod})
               </p>
-              <p className="font-mono-tabular text-base font-bold text-[#ffb77d]">
+              <p className="font-mono-tabular text-base font-bold text-[#f472b6]">
                 {formatBRL(confirmedAppointment.depositAmount)}
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-[#a1a1aa]">Saldo no Balcão</p>
-              <p className="font-mono-tabular text-base font-bold text-[#e4e1e6]">
+              <p className="text-[11px] text-[#94a3b8]">Saldo no Balcão</p>
+              <p className="font-mono-tabular text-base font-bold text-[#e2e8f0]">
                 {formatBRL(confirmedAppointment.remainingAmount)}
               </p>
             </div>
@@ -190,9 +190,9 @@ export default function PixPaymentView({
           {/* WhatsApp Notification Center for Client & Barber */}
           <div className="mt-6 space-y-3">
             <div className="flex items-center gap-2">
-              <MessageSquare className="h-4 w-4 text-[#D97706]" />
-              <h2 className="font-display text-sm font-semibold text-[#e4e1e6]">
-                Notificações WhatsApp (Cliente & Barbeiro)
+              <MessageSquare className="h-4 w-4 text-[#EC4899]" />
+              <h2 className="font-display text-sm font-semibold text-[#e2e8f0]">
+                Notificações WhatsApp (Cliente & Cabeleireira)
               </h2>
             </div>
 
@@ -200,13 +200,13 @@ export default function PixPaymentView({
               {whatsappDispatches.map((d) => (
                 <div
                   key={d.role}
-                  className="flex flex-col justify-between gap-3 rounded-lg border border-white/10 bg-[#131316] p-3.5"
+                  className="flex flex-col justify-between gap-3 rounded-lg border border-white/10 bg-[#0F172A] p-3.5"
                 >
                   <div>
-                    <p className="text-xs font-semibold text-[#ffb77d]">
-                      {d.role === 'cliente' ? 'Cliente' : 'Barbeiro'} · {d.recipientName}
+                    <p className="text-xs font-semibold text-[#f472b6]">
+                      {d.role === 'cliente' ? 'Cliente' : 'Cabeleireira'} · {d.recipientName}
                     </p>
-                    <p className="font-mono-tabular mt-0.5 text-[11px] text-[#a1a1aa]">
+                    <p className="font-mono-tabular mt-0.5 text-[11px] text-[#94a3b8]">
                       {d.phone} ·{' '}
                       {d.status === 'enviado'
                         ? 'Enviado via API Webhook'
@@ -217,12 +217,12 @@ export default function PixPaymentView({
                     href={d.waMeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#D97706]/45 bg-[#1b1b1e] px-3 text-xs font-semibold text-[#ffb77d] transition-colors hover:bg-[#D97706]/15"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#EC4899]/45 bg-[#3F465C] px-3 text-xs font-semibold text-[#f472b6] transition-colors hover:bg-[#EC4899]/15"
                   >
                     <span>
                       {d.role === 'cliente'
                         ? 'Abrir Comprovante no WhatsApp'
-                        : 'Notificar Barbeiro no WhatsApp'}
+                        : 'Notificar Cabeleireira no WhatsApp'}
                     </span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
@@ -235,14 +235,14 @@ export default function PixPaymentView({
             <button
               type="button"
               onClick={onGoToAdmin}
-              className="h-11 flex-1 rounded-lg bg-[#D97706] px-4 text-sm font-bold text-[#131316] transition-colors hover:bg-[#F59E0B]"
+              className="h-11 flex-1 rounded-lg bg-[#EC4899] px-4 text-sm font-bold text-[#0F172A] transition-colors hover:bg-[#F472B6]"
             >
               Acompanhar no Painel Admin
             </button>
             <button
               type="button"
               onClick={onResetAndBookAnother}
-              className="h-11 flex-1 rounded-lg border border-white/10 bg-[#131316] px-4 text-sm font-semibold text-[#e4e1e6] hover:bg-[#27272a]"
+              className="h-11 flex-1 rounded-lg border border-white/10 bg-[#0F172A] px-4 text-sm font-semibold text-[#e2e8f0] hover:bg-[#27272a]"
             >
               Novo Agendamento
             </button>
@@ -261,88 +261,88 @@ export default function PixPaymentView({
             type="button"
             onClick={onBack}
             aria-label="Voltar para horários"
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#18181b] text-[#e4e1e6] hover:border-[#D97706]/50"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-[#3F465C] text-[#e2e8f0] hover:border-[#EC4899]/50"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
-            <p className="text-xs font-semibold text-[#ffb77d] uppercase">
+            <p className="text-xs font-semibold text-[#f472b6] uppercase">
               Pagamento · Sinal de Reserva
             </p>
-            <h1 className="font-display text-2xl font-bold text-[#e4e1e6]">
+            <h1 className="font-display text-2xl font-bold text-[#e2e8f0]">
               Garantia & Confirmação
             </h1>
           </div>
         </div>
 
-        <div className="hidden items-center gap-1.5 text-xs font-medium text-[#dbc2b0] sm:flex">
-          <ShieldCheck className="h-4 w-4 text-[#D97706]" />
-          <span>Ambiente Seguro CorteFino</span>
+        <div className="hidden items-center gap-1.5 text-xs font-medium text-[#cbd5e1] sm:flex">
+          <ShieldCheck className="h-4 w-4 text-[#EC4899]" />
+          <span>Ambiente Seguro SalãoChic</span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Left: Ritual Summary */}
-        <div className="space-y-4 rounded-xl border border-white/8 bg-[#18181b] p-5 lg:col-span-5">
+        <div className="space-y-4 rounded-xl border border-white/8 bg-[#3F465C] p-5 lg:col-span-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold tracking-wider text-[#a1a1aa] uppercase">
+              <p className="text-[11px] font-semibold tracking-wider text-[#94a3b8] uppercase">
                 Resumo do Ritual
               </p>
-              <h2 className="mt-1 font-display text-lg font-bold text-[#e4e1e6]">
+              <h2 className="mt-1 font-display text-lg font-bold text-[#e2e8f0]">
                 {selectedServices.map((s) => s.title).join(' + ')}
                 {selectedAddons.length > 0
                   ? ` + ${selectedAddons.map((a) => a.title).join(', ')}`
                   : ''}
               </h2>
-              <p className="mt-1 text-xs text-[#dbc2b0]">
+              <p className="mt-1 text-xs text-[#cbd5e1]">
                 {barber.name} · {date} às {time}
               </p>
-              <p className="mt-0.5 text-xs text-[#a1a1aa]">
+              <p className="mt-0.5 text-xs text-[#94a3b8]">
                 Cliente: {clientName} · {clientPhone}
               </p>
             </div>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#D97706]/35 bg-[#D97706]/12 text-[#ffb77d]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#EC4899]/35 bg-[#EC4899]/12 text-[#f472b6]">
               <Scissors className="h-4 w-4" />
             </div>
           </div>
 
           <div className="space-y-2.5 border-t border-white/8 pt-4 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-[#a1a1aa]">Valor Total dos Serviços</span>
-              <span className="font-mono-tabular font-semibold text-[#e4e1e6]">
+              <span className="text-[#94a3b8]">Valor Total dos Serviços</span>
+              <span className="font-mono-tabular font-semibold text-[#e2e8f0]">
                 {formatBRL(grandTotal)}
               </span>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg border border-[#D97706]/40 bg-[#D97706]/12 p-3">
+            <div className="flex items-center justify-between rounded-lg border border-[#EC4899]/40 bg-[#EC4899]/12 p-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-[#ffb77d]">Desconto</span>
-                  <div className="flex items-center gap-1 rounded bg-[#131316] px-2 py-0.5 border border-white/10">
+                  <span className="text-xs font-bold text-[#f472b6]">Desconto</span>
+                  <div className="flex items-center gap-1 rounded bg-[#0F172A] px-2 py-0.5 border border-white/10">
                     <input
                       type="number"
                       min={0}
                       max={100}
                       value={discountPercent}
                       onChange={(e) => setDiscountPercent(Number(e.target.value))}
-                      className="font-mono-tabular w-10 bg-transparent text-center text-xs font-bold text-[#ffb77d] focus:outline-none"
+                      className="font-mono-tabular w-10 bg-transparent text-center text-xs font-bold text-[#f472b6] focus:outline-none"
                     />
-                    <span className="text-xs font-bold text-[#ffb77d]">%</span>
+                    <span className="text-xs font-bold text-[#f472b6]">%</span>
                   </div>
                 </div>
-                <p className="text-[11px] text-[#dbc2b0]">
+                <p className="text-[11px] text-[#cbd5e1]">
                   Aplicado sobre o subtotal
                 </p>
               </div>
-              <span className="font-mono-tabular text-xl font-bold text-[#ffb77d]">
+              <span className="font-mono-tabular text-xl font-bold text-[#f472b6]">
                 - {formatBRL(discountAmount)}
               </span>
             </div>
 
             <div className="flex items-center justify-between pt-1 text-xs">
-              <span className="text-[#a1a1aa]">Subtotal</span>
-              <span className="font-mono-tabular font-semibold text-[#e4e1e6]">
+              <span className="text-[#94a3b8]">Subtotal</span>
+              <span className="font-mono-tabular font-semibold text-[#e2e8f0]">
                 {formatBRL(subtotal)}
               </span>
             </div>
@@ -350,12 +350,12 @@ export default function PixPaymentView({
         </div>
 
         {/* Right: Payment Methods & PIX QR */}
-        <div className="space-y-4 rounded-xl border border-white/8 bg-[#18181b] p-5 lg:col-span-7">
+        <div className="space-y-4 rounded-xl border border-white/8 bg-[#3F465C] p-5 lg:col-span-7">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-sm font-semibold text-[#e4e1e6]">
+            <h2 className="font-display text-sm font-semibold text-[#e2e8f0]">
               Forma de Pagamento
             </h2>
-            <span className="font-mono-tabular text-xs font-semibold text-[#ffb77d]">
+            <span className="font-mono-tabular text-xs font-semibold text-[#f472b6]">
               {formatBRL(grandTotal)} a liquidar
             </span>
           </div>
@@ -364,8 +364,8 @@ export default function PixPaymentView({
           <div
             className={`rounded-xl border transition-colors ${
               method === 'PIX'
-                ? 'border-[#D97706] bg-[#131316]'
-                : 'border-white/8 bg-[#131316]'
+                ? 'border-[#EC4899] bg-[#0F172A]'
+                : 'border-white/8 bg-[#0F172A]'
             }`}
           >
             <button
@@ -374,14 +374,14 @@ export default function PixPaymentView({
               className="flex w-full items-center justify-between gap-3 p-4 text-left"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#D97706]/15 text-[#ffb77d]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EC4899]/15 text-[#f472b6]">
                   <QrCode className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-display text-sm font-bold text-[#e4e1e6]">
+                  <p className="font-display text-sm font-bold text-[#e2e8f0]">
                     PIX Instantâneo · Mais rápido
                   </p>
-                  <p className="text-xs text-[#a1a1aa]">
+                  <p className="text-xs text-[#94a3b8]">
                     Aprovação imediata e disparo automático no WhatsApp
                   </p>
                 </div>
@@ -389,7 +389,7 @@ export default function PixPaymentView({
               <span
                 className={`h-4 w-4 rounded-full border-2 ${
                   method === 'PIX'
-                    ? 'border-[#D97706] bg-[#D97706]'
+                    ? 'border-[#EC4899] bg-[#EC4899]'
                     : 'border-[#71717a]'
                 }`}
               />
@@ -397,9 +397,9 @@ export default function PixPaymentView({
 
             {method === 'PIX' && (
               <div className="space-y-4 border-t border-white/8 p-4">
-                <div className="flex items-center justify-between rounded-lg bg-[#1b1b1e] px-3 py-2 text-xs">
-                  <span className="text-[#dbc2b0]">Vaga reservada temporariamente</span>
-                  <span className="font-mono-tabular flex items-center gap-1 font-semibold text-[#ffb77d]">
+                <div className="flex items-center justify-between rounded-lg bg-[#3F465C] px-3 py-2 text-xs">
+                  <span className="text-[#cbd5e1]">Vaga reservada temporariamente</span>
+                  <span className="font-mono-tabular flex items-center gap-1 font-semibold text-[#f472b6]">
                     <Clock className="h-3.5 w-3.5" />
                     {mins}:{secs} min
                   </span>
@@ -410,36 +410,36 @@ export default function PixPaymentView({
                     {qrDataUrl ? (
                       <Image
                         src={qrDataUrl}
-                        alt="QR Code PIX CorteFino"
+                        alt="QR Code PIX SalãoChic"
                         width={176}
                         height={176}
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-contain"
                       />
                     ) : (
-                      <QrCode className="h-24 w-24 text-[#131316]" />
+                      <QrCode className="h-24 w-24 text-[#0F172A]" />
                     )}
                   </div>
-                  <p className="text-center text-xs text-[#a1a1aa]">
+                  <p className="text-center text-xs text-[#94a3b8]">
                     Aponte a câmera do aplicativo do seu banco
                   </p>
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[11px] font-semibold tracking-wider text-[#a1a1aa] uppercase">
+                  <label className="mb-1.5 block text-[11px] font-semibold tracking-wider text-[#94a3b8] uppercase">
                     Chave Copia e Cola
                   </label>
-                  <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-[#131316] p-3 sm:flex-row sm:items-center">
+                  <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-[#0F172A] p-3 sm:flex-row sm:items-center">
                     <input
                       type="text"
                       readOnly
                       value={brCode}
-                      className="font-mono-tabular h-10 flex-1 truncate rounded-lg border border-white/10 bg-[#18181b] px-3 text-xs text-[#dbc2b0] focus:outline-none"
+                      className="font-mono-tabular h-10 flex-1 truncate rounded-lg border border-white/10 bg-[#3F465C] px-3 text-xs text-[#cbd5e1] focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={handleCopyPix}
-                      className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#D97706]/45 bg-[#1b1b1e] px-4 text-xs font-semibold text-[#ffb77d] hover:bg-[#D97706]/15"
+                      className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#EC4899]/45 bg-[#3F465C] px-4 text-xs font-semibold text-[#f472b6] hover:bg-[#EC4899]/15"
                     >
                       {copied ? (
                         <>
@@ -465,19 +465,19 @@ export default function PixPaymentView({
             onClick={() => setMethod('Especie')}
             className={`flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left transition-colors ${
               method === 'Especie'
-                ? 'border-[#D97706] bg-[#D97706]/10'
-                : 'border-white/8 bg-[#131316] hover:border-white/20'
+                ? 'border-[#EC4899] bg-[#EC4899]/10'
+                : 'border-white/8 bg-[#0F172A] hover:border-white/20'
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1b1b1e] text-[#dbc2b0]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#3F465C] text-[#cbd5e1]">
                 <Banknote className="h-5 w-5" />
               </div>
               <div>
-                <p className="font-display text-sm font-semibold text-[#e4e1e6]">
+                <p className="font-display text-sm font-semibold text-[#e2e8f0]">
                   Pagar em Dinheiro
                 </p>
-                <p className="text-xs text-[#a1a1aa]">
+                <p className="text-xs text-[#94a3b8]">
                   Pagamento presencial com reserva garantida
                 </p>
               </div>
@@ -485,7 +485,7 @@ export default function PixPaymentView({
             <span
               className={`h-4 w-4 rounded-full border-2 ${
                 method === 'Especie'
-                  ? 'border-[#D97706] bg-[#D97706]'
+                  ? 'border-[#EC4899] bg-[#EC4899]'
                   : 'border-[#71717a]'
               }`}
             />
@@ -497,19 +497,19 @@ export default function PixPaymentView({
             onClick={() => setMethod('Cartao')}
             className={`flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left transition-colors ${
               method === 'Cartao'
-                ? 'border-[#D97706] bg-[#D97706]/10'
-                : 'border-white/8 bg-[#131316] hover:border-white/20'
+                ? 'border-[#EC4899] bg-[#EC4899]/10'
+                : 'border-white/8 bg-[#0F172A] hover:border-white/20'
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1b1b1e] text-[#dbc2b0]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#3F465C] text-[#cbd5e1]">
                 <CreditCard className="h-5 w-5" />
               </div>
               <div>
-                <p className="font-display text-sm font-semibold text-[#e4e1e6]">
+                <p className="font-display text-sm font-semibold text-[#e2e8f0]">
                   Cartão Débito / Crédito
                 </p>
-                <p className="text-xs text-[#a1a1aa]">
+                <p className="text-xs text-[#94a3b8]">
                   Aproximação na maquininha ou reserva online
                 </p>
               </div>
@@ -517,7 +517,7 @@ export default function PixPaymentView({
             <span
               className={`h-4 w-4 rounded-full border-2 ${
                 method === 'Cartao'
-                  ? 'border-[#D97706] bg-[#D97706]'
+                  ? 'border-[#EC4899] bg-[#EC4899]'
                   : 'border-[#71717a]'
               }`}
             />
@@ -527,7 +527,7 @@ export default function PixPaymentView({
             type="button"
             disabled={isSubmitting}
             onClick={() => onConfirmPayment(method)}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#ffb77d] px-5 text-sm font-bold text-[#131316] transition-colors hover:bg-[#F59E0B] disabled:opacity-50"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#f472b6] px-5 text-sm font-bold text-[#0F172A] transition-colors hover:bg-[#F472B6] disabled:opacity-50"
           >
             <CheckCircle2 className="h-4 w-4" />
             <span>

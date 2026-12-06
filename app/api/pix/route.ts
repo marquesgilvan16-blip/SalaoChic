@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+﻿import { NextRequest, NextResponse } from 'next/server';
 import QRCode from 'qrcode';
 
 function crc16Ccitt(payload: string): string {
@@ -23,14 +23,14 @@ function tlv(id: string, value: string): string {
 
 function buildPixBrCode(amount: number, txid: string): string {
   const pixKey =
-    process.env.CORTEFINO_PIX_KEY || 'cortefino.reservas@barbearia.com.br';
+    process.env.SalãoChic_PIX_KEY || 'SalãoChic.reservas@barbearia.com.br';
   const cleanKey = pixKey.startsWith('000201')
-    ? 'cortefino.reservas@barbearia.com.br'
+    ? 'SalãoChic.reservas@barbearia.com.br'
     : pixKey;
 
   const merchantAccount = tlv('00', 'br.gov.bcb.pix') + tlv('01', cleanKey);
   const amountStr = amount.toFixed(2);
-  const additionalData = tlv('05', txid.replace(/[^a-zA-Z0-9]/g, '').slice(0, 20) || 'CORTEFINO');
+  const additionalData = tlv('05', txid.replace(/[^a-zA-Z0-9]/g, '').slice(0, 20) || 'SalãoChic');
 
   const base =
     tlv('00', '01') +
@@ -39,7 +39,7 @@ function buildPixBrCode(amount: number, txid: string): string {
     tlv('53', '986') +
     tlv('54', amountStr) +
     tlv('58', 'BR') +
-    tlv('59', 'CORTEFINO BARBEARIA') +
+    tlv('59', 'SalãoChic') +
     tlv('60', 'SAO PAULO') +
     tlv('62', additionalData) +
     '6304';
@@ -55,14 +55,14 @@ export async function POST(req: NextRequest) {
     };
 
     const validAmount = typeof amount === 'number' && amount > 0 ? amount : 20.6;
-    const txid = code || 'CORTEFINO01';
+    const txid = code || 'SalãoChic01';
     const brCode = buildPixBrCode(validAmount, txid);
 
     const qrDataUrl = await QRCode.toDataURL(brCode, {
       width: 240,
       margin: 2,
       color: {
-        dark: '#131316',
+        dark: '#0F172A',
         light: '#FFFFFF',
       },
     });

@@ -185,6 +185,48 @@
       .fix li:last-child{border-bottom:0}
       .fix li::before{content:"✓";position:absolute;left:2px;top:8px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center}
       .fix li b{color:var(--text)} .fix li{color:var(--muted)}
+      /* admin — acesso no estilo da imagem enviada: painel ardósia escuro, campos escuros com ícone, detalhe rosa */
+      .admin-shell{background:#39405c;border-radius:18px;padding:28px;box-shadow:var(--shadow);max-width:680px;color:#f4f6fb}
+      .admin-shell h3{font-family:'Montserrat',sans-serif;font-size:1.45rem;font-weight:800;margin:0 0 4px;color:#fff}
+      .admin-sub{color:#c2c9da;font-size:.9rem;margin:0 0 20px}
+      .admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+      .admin-tab{border:1.5px solid #565f7d;background:transparent;color:#c2c9da;border-radius:999px;padding:9px 16px;font-weight:700;font-size:.83rem;cursor:pointer;font-family:inherit;min-height:38px}
+      .admin-tab.on{border-color:var(--pink2);color:#fff;background:#ec4899}
+      .admin-shell label.flabel{color:#fff;font-size:.88rem;margin:18px 0 8px}
+      .admin-labelrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+      .admin-labelrow .flabel{margin-bottom:8px}
+      .admin-link{background:none;border:0;color:var(--pink2);font-weight:700;font-size:.83rem;cursor:pointer;font-family:inherit;padding:4px 0;min-height:32px}
+      .admin-link:hover{text-decoration:underline}
+      .admin-field{position:relative}
+      .admin-field svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:#8b93a9;pointer-events:none}
+      .admin-field input{width:100%;background:#10182e;border:1.5px solid #10182e;border-radius:12px;color:#f4f6fb;padding:14px 76px 14px 44px;font-size:.98rem;font-family:inherit;min-height:52px}
+      .admin-field input::placeholder{color:#7e869c}
+      .admin-field input:focus{outline:2px solid var(--pink);border-color:transparent}
+      .admin-field input.invalid{border-color:var(--err);outline-color:var(--err)}
+      .admin-show{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--pink2);font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;padding:8px;min-height:36px}
+      .admin-hint{display:flex;gap:9px;align-items:flex-start;color:#aeb6ca;font-size:.85rem;margin:16px 0 0}
+      .admin-hint svg{width:18px;height:18px;color:var(--pink2);flex:none;margin-top:2px}
+      .admin-shell .ferr{color:#fda4af}
+      .admin-submit{width:100%;margin-top:20px;background:var(--pink);color:#fff;border:0;border-radius:12px;padding:14px 20px;font-weight:800;font-size:1rem;cursor:pointer;font-family:inherit;min-height:52px}
+      .admin-submit:hover{background:var(--pink2)}
+      .admin-ok{display:none;background:#14532d;border:1px solid var(--ok);color:#bbf7d0;border-radius:10px;padding:11px 14px;font-size:.88rem;font-weight:600;margin-top:16px}
+      .admin-ok.show{display:block}
+      .admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+      .admin-stat{background:#10182e;border-radius:12px;padding:14px}
+      .admin-stat b{display:block;font-size:1.35rem;color:#fff}
+      .admin-stat span{color:#aeb6ca;font-size:.76rem;font-weight:600}
+      .admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+      .admin-actions .btn{text-decoration:none}
+      .admin-bk{background:#10182e;border-radius:12px;padding:13px 15px;margin-top:10px;font-size:.88rem}
+      .admin-bk b{color:#fff}
+      .admin-bk span{color:#aeb6ca}
+      .admin-empty{color:#aeb6ca;font-size:.88rem;margin-top:10px}
+      /* novo checklist */
+      .tag{display:inline-block;font-weight:800;font-size:.68rem;border-radius:999px;padding:3px 10px;margin-right:8px;vertical-align:1px;letter-spacing:.02em}
+      .tag.done{background:var(--ok);color:#fff}
+      .tag.data{background:var(--warn);color:#1c1206}
+      .tag.next{background:var(--pink);color:#fff}
+      #checklist .fix li::before{content:"•";background:var(--card2);color:var(--pink);border:1.5px solid var(--pink);font-size:1rem}
       /* footer */
       footer{margin-top:44px;background:var(--bg2);border-top:1px solid var(--line);padding:30px 0 90px}
       .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
@@ -224,7 +266,9 @@
           <a href="#agendar">Agende Aqui</a>
           <a href="#meus">Meus Agendamentos</a>
           <a href="#loja">Loja</a>
+          <a href="#admin">Administração</a>
           <a href="#correcoes">Correções P0</a>
+          <a href="#checklist">Novo Checklist</a>
         </nav>
       </div>
     </header>
@@ -395,6 +439,80 @@
         <div class="shop" id="shopGrid"></div>
       </section>
 
+      <!-- ADMINISTRAÇÃO -->
+      <section id="admin">
+        <div class="sec-head"><h2>Administração</h2></div>
+        <p class="sec-sub">Acesso restrito à dona da conta e à equipe do salão. No primeiro acesso, cadastre o e-mail e a senha do administrador; depois, use o mesmo e-mail e senha para entrar no painel. Sem login do Google obrigatório.</p>
+
+        <div class="admin-shell">
+          <div id="adminAuth">
+            <h3 id="adminTitle">Acesso ao Painel</h3>
+            <p class="admin-sub" id="adminSubtitle">Para gerenciar serviços, agenda, profissionais e o Clube Chic VIP</p>
+            <div class="admin-tabs" role="group" aria-label="Primeiro acesso ou entrar">
+              <button type="button" class="admin-tab on" id="tabRegister">Primeiro acesso — cadastrar senha</button>
+              <button type="button" class="admin-tab" id="tabLogin">Já cadastrei — entrar</button>
+            </div>
+
+            <form id="adminForm" novalidate>
+              <label class="flabel" for="admEmail">E-mail</label>
+              <div class="admin-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                <input id="admEmail" type="email" placeholder="Ex.: admin@salaochic.com.br" autocomplete="email" />
+              </div>
+              <p class="ferr" id="errAdmEmail">Informe um e-mail válido do administrador da conta.</p>
+
+              <div class="admin-labelrow">
+                <label class="flabel" for="admPass">Senha</label>
+                <button type="button" class="admin-link" id="admForgot">Esqueci minha senha</button>
+              </div>
+              <div class="admin-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <input id="admPass" type="password" placeholder="Crie uma senha com 8+ caracteres, letra e número" autocomplete="new-password" />
+                <button type="button" class="admin-show" id="admShowPass" aria-label="Mostrar ou ocultar a senha">Mostrar</button>
+              </div>
+              <p class="ferr" id="errAdmPass">A senha precisa de pelo menos 8 caracteres, com pelo menos uma letra e um número.</p>
+
+              <div id="confirmWrap">
+                <label class="flabel" for="admPass2">Confirmar senha</label>
+                <div class="admin-field">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+                  <input id="admPass2" type="password" placeholder="Repita a mesma senha" autocomplete="new-password" />
+                  <button type="button" class="admin-show" id="admShowPass2" aria-label="Mostrar ou ocultar a confirmação de senha">Mostrar</button>
+                </div>
+                <p class="ferr" id="errAdmPass2">A confirmação não confere com a senha. Digite a mesma senha nos dois campos.</p>
+              </div>
+
+              <p class="admin-hint">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span id="adminHintText">Você receberá o acesso ao painel assim que cadastrar a senha. Nesta página, o cadastro vale apenas nesta sessão aberta — a conta definitiva, com recuperação de senha por e-mail, entra na integração com o servidor.</span>
+              </p>
+              <p class="admin-ok" id="adminOk" role="status"></p>
+              <button class="admin-submit" id="adminSubmit" type="submit">Cadastrar senha e acessar o painel</button>
+            </form>
+          </div>
+
+          <div id="adminPanel" hidden>
+            <h3>Painel do Administrador</h3>
+            <p class="admin-sub" style="margin-bottom:0">Logado como <b id="admLoggedEmail" style="color:#fff">—</b></p>
+            <div class="admin-stats">
+              <div class="admin-stat"><b id="admStatBookings">0</b><span>Agendamentos nesta sessão</span></div>
+              <div class="admin-stat"><b id="admStatRevenue">R$ 0,00</b><span>Total das reservas confirmadas</span></div>
+              <div class="admin-stat"><b>15</b><span>Serviços no catálogo</span></div>
+              <div class="admin-stat"><b>3</b><span>Profissionais ativas</span></div>
+            </div>
+            <p style="margin:0;font-weight:700;color:#fff">Reservas recebidas</p>
+            <div id="adminBookings"><p class="admin-empty">Nenhuma reserva recebida nesta sessão ainda. As reservas feitas em “Agende aqui” aparecem aqui e em “Meus agendamentos”.</p></div>
+            <div class="admin-actions">
+              <a class="btn small" href="#meus">Ver agendamentos</a>
+              <a class="btn dark small" href="#servicos">Gerenciar serviços</a>
+              <a class="btn dark small" href="#profissionais">Ver profissionais</a>
+              <a class="btn dark small" href="#loja">Ver loja</a>
+              <button class="btn ghost small" id="adminLogout" type="button">Sair do painel</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- CORREÇÕES P0 -->
       <section id="correcoes">
         <div class="sec-head"><h2>Correções P0 aplicadas</h2></div>
@@ -432,6 +550,41 @@
           <ul class="fix">
             <li><b>Português revisado:</b> “Escolha uma cabeleireira”, “Faltam 5 selos para resgatar” (com singular e plural certos) e fim do “−15 min” sem explicação.</li>
             <li><b>Agenda viva:</b> nada vem pré-selecionado; os horários mudam por profissional e por dia, o domingo fecha, e o timer da vaga conta 10 minutos de verdade e expira a seleção.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- NOVO CHECKLIST -->
+      <section id="checklist">
+        <div class="sec-head"><h2>Novo checklist — correções e melhorias</h2></div>
+        <p class="sec-sub">A etapa seguinte ao P0, item por item. Verde é o que já está feito e testável nesta página; amarelo depende dos dados reais do salão; rosa é a integração definitiva, que precisa de servidor.</p>
+
+        <div class="fix-group">
+          <h3>Administração e acesso</h3>
+          <ul class="fix">
+            <li><span class="tag done">Feito</span><b>Página de Administração no estilo da imagem enviada:</b> painel ardósia escuro, campos escuros com ícone à esquerda e detalhe rosa, igual ao acesso rápido da cliente.</li>
+            <li><span class="tag done">Feito</span><b>Cadastro do administrador completo:</b> campo de E-mail, campo de senha, espaço para confirmação de senha e botão “Cadastrar senha e acessar o painel”, com erro claro quando a confirmação não confere.</li>
+            <li><span class="tag done">Feito</span><b>Senha com regra e visibilidade:</b> mínimo de 8 caracteres com letra e número, e botão Mostrar/Ocultar nos dois campos de senha.</li>
+            <li><span class="tag done">Feito</span><b>Sem login do Google obrigatório:</b> o acesso é por e-mail e senha da própria conta do salão, com aba “Já cadastrei — entrar” para voltar ao painel.</li>
+            <li><span class="tag done">Feito</span><b>Painel interno funcional:</b> ao entrar, o administrador vê total de reservas da sessão, valor total, catálogo e equipe, a lista de reservas recebidas e atalhos para agendamentos, serviços, profissionais e loja, além do botão Sair.</li>
+            <li><span class="tag next">Integração</span><b>Conta definitiva do administrador:</b> salvar o cadastro em servidor, com recuperação de senha por e-mail (“Esqueci minha senha”) e acesso de qualquer aparelho. Nesta página, o cadastro vale só nesta sessão aberta.</li>
+          </ul>
+        </div>
+        <div class="fix-group">
+          <h3>Confiança e dados reais do salão</h3>
+          <ul class="fix">
+            <li><span class="tag data">Seus dados</span><b>Chave PIX real:</b> trocar reservas@salaochic.com.br — hoje um exemplo — pela chave verdadeira do salão antes de receber pagamentos.</li>
+            <li><span class="tag data">Seus dados</span><b>Fotos reais das profissionais:</b> substituir os retratos ilustrados de Marina, Camila e Beatriz por fotos reais, com autorização de uso.</li>
+            <li><span class="tag data">Seus dados</span><b>Endereço, WhatsApp e horários reais:</b> confirmar os dados de demonstração do rodapé (Rua das Flores, 123 e (11) 98765-4321) ou enviar os verdadeiros.</li>
+            <li><span class="tag next">Integração</span><b>PIX com confirmação do banco:</b> ligar a verificação do sinal à conta real do salão, para a reserva só ser aprovada com o pagamento confirmado de verdade.</li>
+          </ul>
+        </div>
+        <div class="fix-group">
+          <h3>Operação e próximos passos</h3>
+          <ul class="fix">
+            <li><span class="tag next">Integração</span><b>Agendamentos que não somem:</b> salvar as reservas em servidor para a cliente remarcar e cancelar de outro aparelho, e para o painel mostrar a agenda completa, não só a da sessão.</li>
+            <li><span class="tag next">Integração</span><b>Confirmação por WhatsApp de verdade:</b> enviar a mensagem automática de confirmação e o lembrete do atendimento para o número da cliente.</li>
+            <li><span class="tag done">Feito</span><b>Revisão final desta versão:</b> fluxo completo testado — aplicar o Combo Real (R$ 120,00 → R$ 80,40, sinal de R$ 16,08), cadastrar o administrador, entrar e sair do painel, e conferir agenda, valores e textos em tela de celular e de computador.</li>
           </ul>
         </div>
       </section>
@@ -823,6 +976,7 @@ function finishBooking(payLabel){
   sb.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function renderBookings(){
+  if(typeof renderAdminBookings==='function'){ renderAdminBookings(); }
   var c=$('myBookings');
   if(!bookings.length){ c.innerHTML='<div class="empty-state">Você ainda não tem agendamentos nesta sessão.<br /><a href="#servicos">Escolha um serviço para começar →</a></div>'; return; }
   c.innerHTML='';
@@ -889,10 +1043,107 @@ function renderStamps(){
   });
 })();
 
+/* ---------- ADMINISTRAÇÃO (cadastro só nesta sessão, sem servidor) ---------- */
+var adminAccount = null; /* {email, pass} — fica só na memória desta página */
+var adminMode = 'register';
+function emailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((v||'').trim()); }
+function passOk(v){ return (v||'').length>=8 && /[A-Za-zÀ-ÿ]/.test(v) && /\d/.test(v); }
+function setAdminMode(mode){
+  adminMode = mode;
+  var reg = mode==='register';
+  $('tabRegister').classList.toggle('on', reg);
+  $('tabLogin').classList.toggle('on', !reg);
+  $('confirmWrap').style.display = reg ? 'block' : 'none';
+  $('admForgot').style.display = reg ? 'none' : 'inline-block';
+  $('adminSubmit').textContent = reg ? 'Cadastrar senha e acessar o painel' : 'Acessar o painel';
+  $('admPass').setAttribute('autocomplete', reg ? 'new-password' : 'current-password');
+  $('adminOk').classList.remove('show'); $('adminOk').textContent='';
+  ['errAdmEmail','errAdmPass','errAdmPass2'].forEach(function(id){ $(id).classList.remove('show'); });
+}
+$('tabRegister').addEventListener('click',function(){ setAdminMode('register'); });
+$('tabLogin').addEventListener('click',function(){ setAdminMode('login'); });
+function bindShow(inputId, btnId){
+  $(btnId).addEventListener('click',function(){
+    var inp=$(inputId); var show = inp.type==='password';
+    inp.type = show ? 'text' : 'password';
+    this.textContent = show ? 'Ocultar' : 'Mostrar';
+    inp.focus();
+  });
+}
+bindShow('admPass','admShowPass'); bindShow('admPass2','admShowPass2');
+$('admForgot').addEventListener('click',function(){
+  var ok=$('adminOk');
+  ok.textContent = adminAccount
+    ? 'Nesta página, a recuperação é simples: use a aba “Primeiro acesso — cadastrar senha” para definir uma nova senha para '+adminAccount.email+'. A recuperação por e-mail chega com a conta definitiva no servidor.'
+    : 'Ainda não há senha cadastrada nesta sessão. Use a aba “Primeiro acesso — cadastrar senha” para criar a senha do administrador.';
+  ok.classList.add('show');
+});
+$('adminForm').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var email=$('admEmail').value.trim(), pass=$('admPass').value, pass2=$('admPass2').value;
+  var okE=emailOk(email), okP=passOk(pass), ok=true;
+  $('admEmail').classList.toggle('invalid',!okE); $('errAdmEmail').classList.toggle('show',!okE); if(!okE) ok=false;
+  $('admPass').classList.toggle('invalid',!okP);
+  $('errAdmPass').textContent = adminMode==='login' ? 'Informe a senha cadastrada.' : 'A senha precisa de pelo menos 8 caracteres, com pelo menos uma letra e um número.';
+  var passErr = adminMode==='register' ? !okP : pass.length===0;
+  $('errAdmPass').classList.toggle('show',passErr); if(passErr) ok=false;
+  if(adminMode==='register'){
+    var ok2 = pass2===pass && pass.length>0;
+    $('admPass2').classList.toggle('invalid',!ok2); $('errAdmPass2').classList.toggle('show',!ok2); if(!ok2) ok=false;
+    if(!ok) return;
+    adminAccount = { email: email, pass: pass };
+    openAdminPanel('Senha cadastrada com sucesso. Bem-vindo(a) ao painel, '+email+'.');
+  } else {
+    if(!ok) return;
+    var okBox=$('adminOk');
+    if(!adminAccount){
+      okBox.textContent='Nenhuma senha foi cadastrada nesta sessão ainda. Cadastre na aba “Primeiro acesso — cadastrar senha”.';
+      okBox.classList.add('show'); setAdminMode('register'); return;
+    }
+    if(adminAccount.email.toLowerCase()!==email.toLowerCase() || adminAccount.pass!==pass){
+      okBox.textContent='E-mail ou senha não conferem com o cadastro desta sessão. Confira e tente de novo.';
+      okBox.classList.add('show'); return;
+    }
+    openAdminPanel('Acesso liberado. Bem-vindo(a) de volta, '+email+'.');
+  }
+});
+function openAdminPanel(msg){
+  $('adminAuth').hidden = true;
+  $('adminPanel').hidden = false;
+  $('admLoggedEmail').textContent = adminAccount ? adminAccount.email : '';
+  renderAdminBookings();
+  toast(msg);
+  $('adminPanel').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('adminLogout').addEventListener('click',function(){
+  $('adminPanel').hidden = true;
+  $('adminAuth').hidden = false;
+  $('admPass').value=''; $('admPass2').value='';
+  setAdminMode('login');
+  toast('Você saiu do painel. A senha cadastrada continua valendo nesta sessão.');
+});
+function renderAdminBookings(){
+  var box=$('adminBookings'); if(!box) return;
+  var confirmed = bookings.filter(function(b){ return b.status!=='Cancelado'; });
+  $('admStatBookings').textContent = bookings.length;
+  var rev=0; confirmed.forEach(function(b){ rev+=b.total; });
+  $('admStatRevenue').textContent = BRL(rev);
+  if(!bookings.length){
+    box.innerHTML='<p class="admin-empty">Nenhuma reserva recebida nesta sessão ainda. As reservas feitas em “Agende aqui” aparecem aqui e em “Meus agendamentos”.</p>';
+    return;
+  }
+  box.innerHTML='';
+  bookings.forEach(function(bk){
+    var d=document.createElement('div'); d.className='admin-bk';
+    d.innerHTML='<b>'+esc(bk.service)+'</b> <span>· '+esc(bk.prof)+' · '+esc(bk.when)+' · Cliente: '+esc(bk.client)+' · Total '+BRL(bk.total)+' · '+esc(bk.status)+'</span>';
+    box.appendChild(d);
+  });
+}
+
 /* ---------- INIT ---------- */
 renderCats(); renderServices(); renderProfs();
 profButtons('bookProfs', true); profButtons('quickProfs', true);
-renderDates(); renderTimes(); renderBookings(); renderStamps(); updateAll();
+renderDates(); renderTimes(); renderBookings(); renderStamps(); updateAll(); setAdminMode('register');
 })();
 </script>
   </body>

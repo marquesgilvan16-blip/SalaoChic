@@ -20,6 +20,17 @@ Versão corrigida do app de agendamento do SalãoChic (salão de beleza), feita 
 - Endereço, WhatsApp e horários no rodapé são dados de demonstração.
 - A confirmação do PIX nesta versão é simulada. A integração real com o banco/provedor de pagamento é o próximo passo.
 
+## Novidades desta versão — Administração e melhorias P1/P2
+
+- Página de Administração no mesmo estilo do cartão "Acesso Rápido da Cliente" (fundo ardósia escuro, campos escuros com ícone, detalhe rosa): campos **E-mail**, **Senha** e **Confirmar senha**, botão **"Cadastrar senha"** (com aba "Já tenho acesso — Entrar"), validação de e-mail, senha mínima de 8 caracteres com letra e número, confirmação idêntica em tempo real e mostrar/ocultar senha. Sem login Google obrigatório.
+- Ao cadastrar, abre o painel do administrador com totais da sessão, lista de reservas e atalhos de gestão (agenda, clientes, financeiro).
+- **Atenção:** nesta versão estática o cadastro do administrador vale só na sessão aberta (em memória, sem servidor/localStorage). Não é autenticação real. Conta salva, recuperação por e-mail, PIX confirmado pelo banco e WhatsApp automático dependem de integração com servidor — pendentes.
+- Informações do salão publicadas no rodapé e nas telas (endereço, WhatsApp, horário de funcionamento, mapa e política de cancelamento/remarcação) — **dados de demonstração, trocar pelos reais**.
+- Textos revisados em português ("Escolha a cabeleireira, a data e o horário", "Faltam 2 selos para o resgate", sem "-15 min" sem explicação).
+- Termos de Uso e Política de Privacidade com páginas próprias no app.
+- Perfil de cada profissional e contraste do botão de tema no modo claro corrigidos; rodapé sem duplicar navegação sem utilidade.
+- Checklist completo desta etapa: `Checklist Administração e Melhorias SalãoChic` (documento entregue ao dono).
+
 ## Arquivos
 
 - `index.html` — versão estática corrigida, pronta para verificação no Vercel.

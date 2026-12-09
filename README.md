@@ -23,6 +23,11 @@ Estrutura e formatação originais mantidas. Nesta versão a ÚNICA correção �
 - Textos revisados em português ("Escolha a cabeleireira, a data e o horário", "Faltam 2 selos para o resgate").
 - As seções "Correções P0 aplicadas" e "Novo checklist" não aparecem para as clientes: ficam só dentro do painel do administrador, como documentos internos.
 
+## Atualização — remoção das páginas extras
+
+- Páginas de **Termos**, **Privacidade** e os **perfis próprios das profissionais** foram removidas. O app volta ao conjunto original de páginas: Início/Acesso Rápido, Serviços, Agende Aqui, Pagamentos, Meus Agendamentos, Clube Chic VIP, Loja e Administração. Marina Silva, Camila Rocha e Beatriz Costa aparecem só como cards na página principal.
+- No documento interno do painel do administrador, o texto do PIX agora diz: **"Chave PIX de demonstração: reservas@salaochic.com.br — trocar pela chave real do salão antes de receber pagamentos. Não usar para receber."**
+
 ## Atenção — dados de demonstração, não usar em produção sem trocar
 
 - **Chave PIX `reservas@salaochic.com.br` é fictícia / de demonstração.** Trocar pela chave PIX real do salão antes de receber pagamentos.

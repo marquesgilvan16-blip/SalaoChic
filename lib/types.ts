@@ -1,4 +1,4 @@
-export type AppTab =
+﻿export type AppTab =
   | 'inicio'
   | 'servicos'
   | 'agendar'
@@ -219,16 +219,16 @@ export const CORTEFINO_SERVICES: ServiceItem[] = [
 export const SalãoChic_PRODUCTS: ProductAddon[] = [
   {
     id: 'prd_pomada_matte',
-    title: 'Pomada Efeito Matte',
-    subtitle: 'Leve com você na saída do atendimento · Fixação seca',
-    price: 38,
+    title: 'Sérum Reparador de Pontas',
+    subtitle: 'Brilho espelhado, maciez e proteção térmica · 60ml',
+    price: 48,
     supplyId: 'sup_pomada',
   },
   {
     id: 'prd_oleo_cedro',
-    title: 'Óleo de Cedro para Barba',
-    subtitle: 'Hidratação profunda com toque seco · 30ml',
-    price: 45,
+    title: 'Máscara Nutritiva & Óleo de Argan',
+    subtitle: 'Nutrição profunda para fios sedosos e sem frizz · 150g',
+    price: 55,
     supplyId: 'sup_oleo_venda',
   },
 ];
@@ -305,7 +305,7 @@ export const INITIAL_SUPPLIES: SupplyItem[] = [
   },
   {
     id: 'sup_oleo',
-    name: 'Óleo Essencial Aromático (Barboterapia)',
+    name: 'Óleo Essencial Aromático (Spa & Estética)',
     category: 'Bancada',
     quantity: 5,
     unit: 'frascos',
@@ -334,7 +334,7 @@ export const INITIAL_APPOINTMENTS: AppointmentRecord[] = [
     clientPhone: '11998765432',
     barberId: 'bar_mateus',
     barberName: 'Mateus Silva',
-    serviceTitle: 'Corte Degradê Navalhado (Skin Fade)',
+    serviceTitle: 'Cabelos — Corte, Escova & Tratamento',
     addonTitle: 'Pomada Efeito Matte',
     date: getUpcomingDays(0)[0].iso,
     time: '14:00',

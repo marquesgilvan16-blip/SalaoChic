@@ -217,7 +217,7 @@ export default function WaitlistModal({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs text-[#94a3b8]">
-                  Cabeleireira Preferido
+                  Cabeleireira Preferida
                 </label>
                 <select
                   value={barberId}

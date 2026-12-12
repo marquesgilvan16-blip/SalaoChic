@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'SalãoChic — Beleza, Estética & Gestão Inteligente',
     description:
-      'Agendamento online com sinal PIX 20%, notificações via WhatsApp e gestão completa para barbearia.',
+      'Agendamento online com sinal PIX 20%, notificações via WhatsApp e gestão completa para salão de beleza.',
   },
 };
 

@@ -841,7 +841,7 @@ export default function BookingScheduleView({
               </div>
               {classification === 'idoso' && (
                 <p className="text-[11px] text-[#f472b6]">
-                  ✓ Atendimento prioritário e adaptado com conforto extra na barbearia.
+                  ✓ Atendimento prioritário e adaptado com conforto extra no salão.
                 </p>
               )}
               {classification === 'crianca' && (
@@ -969,7 +969,7 @@ export default function BookingScheduleView({
                 · {selectedTime || 'Escolha um horário'}
               </span>
               <span className="flex items-center gap-1.5">
-                <span>{activeBarber?.name || 'Escolha um cabeleireira'}</span>
+                <span>{activeBarber?.name || 'Escolha uma cabeleireira'}</span>
                 {classification !== 'adulto' && (
                   <span className="rounded bg-[#EC4899]/20 px-1.5 py-0.5 font-semibold text-[#f472b6] uppercase text-[10px]">
                     {classification}

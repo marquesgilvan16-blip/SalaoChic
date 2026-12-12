@@ -149,15 +149,17 @@ export default function AdminManagementView({
     amount: '',
   });
 
-  type DatePeriodFilter = 'todos' | 'dia' | 'semana' | 'mes' | 'ano';
+  type DatePeriodFilter = 'todos' | 'dia' | 'semana' | 'mes' | 'ano' | 'cancelados';
   const [globalDateFilter, setGlobalDateFilter] = useState<DatePeriodFilter>('todos');
   const [supplyDateFilter, setSupplyDateFilter] = useState<DatePeriodFilter>('todos');
-  const [supplyStatusFilter, setSupplyStatusFilter] = useState<'todos' | 'baixo' | 'ok'>('todos');
+  const [supplyItemFilter, setSupplyItemFilter] = useState<string>('todos');
+  const [supplyStatusFilter, setSupplyStatusFilter] = useState<'todos' | 'baixo' | 'medio' | 'normal'>('todos');
   const [cashDateFilter, setCashDateFilter] = useState<DatePeriodFilter>('todos');
-  const [cashTypeFilter, setCashTypeFilter] = useState<'todos' | 'entrada' | 'saida' | 'saldo'>('todos');
+  const [cashTypeFilter, setCashTypeFilter] = useState<'todos' | 'entrada' | 'saida' | 'saldo' | 'cancelados'>('todos');
+  const [historyServiceFilter, setHistoryServiceFilter] = useState<string>('todos');
 
   const matchesDateFilter = (rawDate: string | undefined, filter: DatePeriodFilter) => {
-    if (filter === 'todos' || !rawDate) return true;
+    if (filter === 'todos' || filter === 'cancelados' || !rawDate) return true;
     const d = new Date(rawDate);
     if (isNaN(d.getTime())) return true;
     const now = new Date();
@@ -181,24 +183,41 @@ export default function AdminManagementView({
 
   const upcomingAppointments = appointments.filter(
     (a) =>
-      (a.status === 'aguardando_sinal' ||
-        a.status === 'confirmado' ||
-        a.status === 'em_atendimento') &&
+      (globalDateFilter === 'cancelados'
+        ? a.status === 'cancelado'
+        : a.status === 'aguardando_sinal' ||
+          a.status === 'confirmado' ||
+          a.status === 'em_atendimento') &&
       matchesDateFilter(a.date || a.createdAtIso, globalDateFilter)
   );
   const historyAppointments = appointments.filter(
     (a) =>
-      (a.status === 'concluido' || a.status === 'cancelado') &&
+      (globalDateFilter === 'cancelados'
+        ? a.status === 'cancelado'
+        : a.status === 'concluido' || a.status === 'cancelado') &&
       matchesDateFilter(a.date || a.createdAtIso, globalDateFilter)
   );
+  const filteredHistoryAppointments = historyAppointments.filter((apt) => {
+    if (historyServiceFilter === 'todos') return true;
+    return (apt.serviceTitle || '')
+      .toLowerCase()
+      .includes(historyServiceFilter.toLowerCase());
+  });
+  const filteredHistoryPaidTotal = filteredHistoryAppointments
+    .filter((apt) => apt.status === 'concluido')
+    .reduce((sum, apt) => sum + apt.totalAmount, 0);
 
   const effectiveSupplyDateFilter =
     supplyDateFilter !== 'todos' ? supplyDateFilter : globalDateFilter;
 
   const filteredSupplies = supplies.filter((s) => {
+    if (supplyItemFilter !== 'todos' && s.id !== supplyItemFilter) return false;
     const isLow = s.quantity <= s.minStock;
+    const isMedium = s.quantity > s.minStock && s.quantity <= s.minStock * 2;
+    const isNormal = s.quantity > s.minStock * 2;
     if (supplyStatusFilter === 'baixo' && !isLow) return false;
-    if (supplyStatusFilter === 'ok' && isLow) return false;
+    if (supplyStatusFilter === 'medio' && !isMedium) return false;
+    if (supplyStatusFilter === 'normal' && !isNormal) return false;
     if (!matchesDateFilter((s as { updatedAt?: string; createdAt?: string }).updatedAt || (s as { createdAt?: string }).createdAt, effectiveSupplyDateFilter)) {
       return false;
     }
@@ -231,6 +250,12 @@ export default function AdminManagementView({
     if (!matchesDateFilter(t.createdAtIso, cashDateFilter)) return false;
     if (cashTypeFilter === 'entrada' && t.type === 'despesa') return false;
     if (cashTypeFilter === 'saida' && t.type !== 'despesa') return false;
+    if (
+      (cashDateFilter === 'cancelados' || cashTypeFilter === 'cancelados') &&
+      !t.description.toLowerCase().includes('cancelad')
+    ) {
+      return false;
+    }
     return true;
   });
 
@@ -335,29 +360,164 @@ export default function AdminManagementView({
     },
   ];
 
+  const [authTab, setAuthTab] = useState<'cadastrar' | 'entrar'>('cadastrar');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [adminConfirmPassword, setAdminConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [authMessage, setAuthMessage] = useState<string | null>(null);
+
   if (!isAdmin) {
+    const handleAdminPasswordSubmit = (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!adminEmail.trim() || adminPassword.length < 8) {
+        setAuthMessage('Informe um e-mail válido e senha com 8+ caracteres.');
+        return;
+      }
+      if (authTab === 'cadastrar' && adminPassword !== adminConfirmPassword) {
+        setAuthMessage('As senhas não coincidem.');
+        return;
+      }
+      setAuthMessage(null);
+      onGoogleLogin();
+    };
+
     return (
-      <div className="mx-auto max-w-md py-12">
-        <div className="rounded-xl border border-[#EC4899]/50 bg-[#3F465C] p-6 text-center space-y-6 shadow-2xl">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EC4899]/15 text-[#f472b6]">
-            <Lock className="h-7 w-7 text-[#EC4899]" />
-          </div>
-          <div className="space-y-2">
-            <h1 className="font-display text-xl font-bold text-[#e2e8f0]">
-              Área Restrita · Administração
+      <div className="mx-auto max-w-xl py-8">
+        <div className="rounded-2xl border border-white/10 bg-[#3F465C] p-6 sm:p-8 shadow-2xl space-y-6">
+          <div className="space-y-1">
+            <h1 className="font-display text-2xl font-bold text-white">
+              Acesso ao Painel
             </h1>
-            <p className="text-xs text-[#94a3b8] leading-relaxed">
-              Para acessar o painel administrativo da SalãoChic, é necessário realizar o login com uma conta Google autorizada de Administrador.
+            <p className="text-sm text-[#cbd5e1]">
+              Para gerenciar serviços, agenda, profissionais e o Clube Chic VIP
             </p>
           </div>
 
-          <div className="pt-2">
-            <GoogleSignInButton
-              onClick={onGoogleLogin}
-              loading={authLoading}
-              label="Entrar como Administrador (Google)"
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthTab('cadastrar');
+                setAuthMessage(null);
+              }}
+              className={`rounded-full px-5 py-2 text-xs font-bold transition-colors ${
+                authTab === 'cadastrar'
+                  ? 'bg-[#EC4899] text-white'
+                  : 'border border-white/15 bg-transparent text-[#cbd5e1] hover:border-[#EC4899]/60'
+              }`}
+            >
+              Cadastrar senha
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthTab('entrar');
+                setAuthMessage(null);
+              }}
+              className={`rounded-full px-5 py-2 text-xs font-bold transition-colors ${
+                authTab === 'entrar'
+                  ? 'bg-[#EC4899] text-white'
+                  : 'border border-white/15 bg-transparent text-[#cbd5e1] hover:border-[#EC4899]/60'
+              }`}
+            >
+              Já cadastrei — entrar
+            </button>
           </div>
+
+          <form onSubmit={handleAdminPasswordSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-bold text-white">
+                E-mail
+              </label>
+              <div className="relative flex items-center">
+                <Send className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#94a3b8]" />
+                <input
+                  type="email"
+                  value={adminEmail}
+                  onChange={(e) => setAdminEmail(e.target.value)}
+                  placeholder="Ex.: admin@salaochic.com.br"
+                  className="h-12 w-full rounded-xl border border-white/10 bg-[#0F172A] pl-10 pr-4 text-sm text-[#e2e8f0] placeholder:text-[#64748b] focus:border-[#EC4899] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-bold text-white">
+                  Senha
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAuthMessage('Enviamos as instruções de recuperação para o seu e-mail.')
+                  }
+                  className="text-xs font-semibold text-[#EC4899] hover:text-[#F472B6]"
+                >
+                  Esqueci minha senha
+                </button>
+              </div>
+              <div className="relative flex items-center">
+                <Lock className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#94a3b8]" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={adminPassword}
+                  onChange={(e) => setAdminPassword(e.target.value)}
+                  placeholder="8+ caracteres, com letra e número"
+                  className="h-12 w-full rounded-xl border border-white/10 bg-[#0F172A] pl-10 pr-20 text-sm text-[#e2e8f0] placeholder:text-[#64748b] focus:border-[#EC4899] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3.5 text-xs font-bold text-[#EC4899] hover:text-[#F472B6]"
+                >
+                  {showPassword ? 'Ocultar' : 'Mostrar'}
+                </button>
+              </div>
+            </div>
+
+            {authTab === 'cadastrar' && (
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-white">
+                  Confirmar senha
+                </label>
+                <div className="relative flex items-center">
+                  <Lock className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#94a3b8]" />
+                  <input
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    value={adminConfirmPassword}
+                    onChange={(e) => setAdminConfirmPassword(e.target.value)}
+                    placeholder="Digite a mesma senha de novo"
+                    className="h-12 w-full rounded-xl border border-white/10 bg-[#0F172A] pl-10 pr-20 text-sm text-[#e2e8f0] placeholder:text-[#64748b] focus:border-[#EC4899] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((v) => !v)}
+                    className="absolute right-3.5 text-xs font-bold text-[#EC4899] hover:text-[#F472B6]"
+                  >
+                    {showConfirmPassword ? 'Ocultar' : 'Mostrar'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {authMessage && (
+              <p className="rounded-lg bg-[#0F172A] px-3 py-2 text-xs font-medium text-[#f472b6]">
+                {authMessage}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={authLoading}
+              className="mt-2 flex h-12 w-full items-center justify-center rounded-xl bg-[#EC4899] px-4 text-sm font-bold text-white shadow-md transition-colors hover:bg-[#F472B6] disabled:opacity-60"
+            >
+              {authTab === 'cadastrar'
+                ? 'Cadastrar senha e acessar o painel'
+                : 'Acessar o painel'}
+            </button>
+          </form>
         </div>
       </div>
     );
@@ -422,14 +582,15 @@ export default function AdminManagementView({
         <select
           aria-label="Filtro global de data"
           value={globalDateFilter}
-          onChange={(e) => setGlobalDateFilter(e.target.value as 'todos' | 'dia' | 'semana' | 'mes' | 'ano')}
+          onChange={(e) => setGlobalDateFilter(e.target.value as DatePeriodFilter)}
           className="h-10 rounded-lg border border-[#EC4899] bg-[#F472B6] px-3 text-xs font-semibold text-black focus:outline-none"
         >
-          <option value="todos">Data: Todos</option>
-          <option value="dia">Data: Dia</option>
-          <option value="semana">Data: Semana</option>
-          <option value="mes">Data: Mês</option>
-          <option value="ano">Data: Ano</option>
+          <option value="todos">Filtros</option>
+          <option value="dia">Dia</option>
+          <option value="semana">Semana</option>
+          <option value="mes">Mês</option>
+          <option value="ano">Ano</option>
+          <option value="cancelados">Cancelados</option>
         </select>
       </div>
 
@@ -639,22 +800,43 @@ export default function AdminManagementView({
       {/* TAB 2: Histórico Recente (Screenshot 5 faithful) */}
       {activeSubTab === 'historico' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display text-lg font-semibold text-[#e2e8f0]">
               Histórico Recente
             </h2>
-            <span className="font-mono-tabular text-xs text-[#f472b6]">
-              {historyAppointments.length} registros
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filtrar histórico por serviço"
+                value={historyServiceFilter}
+                onChange={(e) => setHistoryServiceFilter(e.target.value)}
+                className="h-10 rounded-lg border border-[#EC4899] bg-[#F472B6] px-2.5 text-xs font-semibold text-black focus:outline-none"
+              >
+                <option value="todos">Serviços</option>
+                <option value="Cabelos">Cabelos</option>
+                <option value="Manicure">Manicure</option>
+                <option value="Pedicure">Pedicure</option>
+                <option value="Estética Facial">Estética Facial</option>
+                <option value="Maquiagem">Maquiagem</option>
+                <option value="Depilação">Depilação</option>
+              </select>
+
+              <span className="inline-flex h-10 items-center rounded-lg border border-[#EC4899]/40 bg-[#0F172A] px-3 font-mono-tabular text-xs font-bold text-[#f472b6]">
+                Valores: {formatBRL(filteredHistoryPaidTotal)}
+              </span>
+
+              <span className="font-mono-tabular text-xs text-[#f472b6]">
+                {filteredHistoryAppointments.length} registros
+              </span>
+            </div>
           </div>
 
-          {historyAppointments.length === 0 ? (
+          {filteredHistoryAppointments.length === 0 ? (
             <div className="rounded-xl border border-white/8 bg-[#3F465C] p-10 text-center text-sm text-[#94a3b8]">
               Nenhuma sessão concluída ou cancelada ainda.
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              {historyAppointments.map((apt) => (
+              {filteredHistoryAppointments.map((apt) => (
                 <article
                   key={apt.id}
                   className="space-y-3 rounded-xl border border-white/8 bg-[#3F465C] p-5"
@@ -848,25 +1030,40 @@ export default function AdminManagementView({
               <select
                 aria-label="Filtro de data dos insumos"
                 value={supplyDateFilter}
-                onChange={(e) => setSupplyDateFilter(e.target.value as 'todos' | 'dia' | 'semana' | 'mes' | 'ano')}
+                onChange={(e) => setSupplyDateFilter(e.target.value as DatePeriodFilter)}
                 className="h-10 rounded-lg border border-[#EC4899] bg-[#F472B6] px-2.5 text-xs font-semibold text-black focus:outline-none"
               >
-                <option value="todos">Data: Todos</option>
-                <option value="dia">Data: Dia</option>
-                <option value="semana">Data: Semana</option>
-                <option value="mes">Data: Mês</option>
-                <option value="ano">Data: Ano</option>
+                <option value="todos">Filtro</option>
+                <option value="dia">Dia</option>
+                <option value="semana">Semana</option>
+                <option value="mes">Mês</option>
+                <option value="ano">Ano</option>
+              </select>
+
+              <select
+                aria-label="Filtro de itens dos insumos"
+                value={supplyItemFilter}
+                onChange={(e) => setSupplyItemFilter(e.target.value)}
+                className="h-10 rounded-lg border border-[#EC4899] bg-[#F472B6] px-2.5 text-xs font-semibold text-black focus:outline-none"
+              >
+                <option value="todos">Ítens</option>
+                {supplies.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
               </select>
 
               <select
                 aria-label="Filtro de status dos insumos"
                 value={supplyStatusFilter}
-                onChange={(e) => setSupplyStatusFilter(e.target.value as 'todos' | 'baixo' | 'ok')}
+                onChange={(e) => setSupplyStatusFilter(e.target.value as 'todos' | 'baixo' | 'medio' | 'normal')}
                 className="h-10 rounded-lg border border-[#EC4899] bg-[#F472B6] px-2.5 text-xs font-semibold text-black focus:outline-none"
               >
-                <option value="todos">Valor: Todos</option>
-                <option value="baixo">Estoque Baixo</option>
-                <option value="ok">Estoque OK</option>
+                <option value="todos">Estoque</option>
+                <option value="baixo">Baixo</option>
+                <option value="medio">Médio</option>
+                <option value="normal">Normal</option>
               </select>
 
               <span className="inline-flex h-10 items-center rounded-lg border border-[#EC4899]/40 bg-[#0F172A] px-3 font-mono-tabular text-xs font-bold text-[#f472b6]">
@@ -887,16 +1084,13 @@ export default function AdminManagementView({
           {showNewSupply && (
             <form
               onSubmit={handleCreateSupply}
-              className="grid grid-cols-1 gap-3 rounded-xl border border-[#EC4899]/40 bg-[#3F465C] p-4 sm:grid-cols-6"
+              className="grid grid-cols-1 gap-3 rounded-xl border border-[#EC4899]/40 bg-[#3F465C] p-4 sm:grid-cols-4"
             >
               <input
-                type="text"
-                placeholder="Nome do insumo"
-                value={supplyForm.name}
-                onChange={(e) =>
-                  setSupplyForm((p) => ({ ...p, name: e.target.value }))
-                }
-                className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0] sm:col-span-2"
+                type="date"
+                aria-label="Data do insumo"
+                defaultValue={new Date().toISOString().slice(0, 10)}
+                className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
               />
               <input
                 type="text"
@@ -908,8 +1102,27 @@ export default function AdminManagementView({
                 className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
               />
               <input
+                type="text"
+                placeholder="Nome do insumo"
+                value={supplyForm.name}
+                onChange={(e) =>
+                  setSupplyForm((p) => ({ ...p, name: e.target.value }))
+                }
+                className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0] sm:col-span-2"
+              />
+              <input
                 type="number"
-                placeholder="Qtd"
+                step="0.01"
+                placeholder="Custo Unit. (R$)"
+                value={supplyForm.unitCost}
+                onChange={(e) =>
+                  setSupplyForm((p) => ({ ...p, unitCost: e.target.value }))
+                }
+                className="font-mono-tabular h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
+              />
+              <input
+                type="number"
+                placeholder="Estoque (Qtd)"
                 value={supplyForm.quantity}
                 onChange={(e) =>
                   setSupplyForm((p) => ({ ...p, quantity: e.target.value }))
@@ -917,13 +1130,13 @@ export default function AdminManagementView({
                 className="font-mono-tabular h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
               />
               <input
-                type="number"
-                placeholder="Mínimo"
-                value={supplyForm.minStock}
+                type="text"
+                placeholder="Unidade (unid, ml, L)"
+                value={supplyForm.unit}
                 onChange={(e) =>
-                  setSupplyForm((p) => ({ ...p, minStock: e.target.value }))
+                  setSupplyForm((p) => ({ ...p, unit: e.target.value }))
                 }
-                className="font-mono-tabular h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
+                className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
               />
               <button
                 type="submit"
@@ -1059,26 +1272,28 @@ export default function AdminManagementView({
               <select
                 aria-label="Filtro de data do caixa"
                 value={cashDateFilter}
-                onChange={(e) => setCashDateFilter(e.target.value as 'todos' | 'dia' | 'semana' | 'mes' | 'ano')}
+                onChange={(e) => setCashDateFilter(e.target.value as DatePeriodFilter)}
                 className="h-10 rounded-lg border border-[#EC4899] bg-[#F472B6] px-2.5 text-xs font-semibold text-black focus:outline-none"
               >
-                <option value="todos">Data: Todos</option>
-                <option value="dia">Data: Dia</option>
-                <option value="semana">Data: Semana</option>
-                <option value="mes">Data: Mês</option>
-                <option value="ano">Data: Ano</option>
+                <option value="todos">Filtros</option>
+                <option value="dia">Dia</option>
+                <option value="semana">Semana</option>
+                <option value="mes">Mês</option>
+                <option value="ano">Ano</option>
+                <option value="cancelados">Cancelados</option>
               </select>
 
               <select
                 aria-label="Filtro de tipo do caixa"
                 value={cashTypeFilter}
-                onChange={(e) => setCashTypeFilter(e.target.value as 'todos' | 'entrada' | 'saida' | 'saldo')}
+                onChange={(e) => setCashTypeFilter(e.target.value as 'todos' | 'entrada' | 'saida' | 'saldo' | 'cancelados')}
                 className="h-10 rounded-lg border border-[#EC4899] bg-[#F472B6] px-2.5 text-xs font-semibold text-black focus:outline-none"
               >
-                <option value="todos">Valor: Todos</option>
+                <option value="todos">Movimentação</option>
                 <option value="entrada">Entrada</option>
                 <option value="saida">Saída</option>
                 <option value="saldo">Saldo</option>
+                <option value="cancelados">Cancelados</option>
               </select>
 
               <span className="inline-flex h-10 items-center rounded-lg border border-white/10 bg-[#0F172A] px-2.5 font-mono-tabular text-[11px] font-semibold text-emerald-300">
@@ -1105,10 +1320,17 @@ export default function AdminManagementView({
           {showNewTx && (
             <form
               onSubmit={handleCreateTx}
-              className="grid grid-cols-1 gap-3 rounded-xl border border-[#EC4899]/40 bg-[#3F465C] p-4 sm:grid-cols-5"
+              className="grid grid-cols-1 gap-3 rounded-xl border border-[#EC4899]/40 bg-[#3F465C] p-4 sm:grid-cols-6"
             >
               <input
+                type="date"
+                aria-label="Data do lançamento"
+                defaultValue={new Date().toISOString().slice(0, 10)}
+                className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
+              />
+              <input
                 type="text"
+                list="tx-desc-options"
                 placeholder="Descrição do lançamento"
                 value={txForm.description}
                 onChange={(e) =>
@@ -1116,6 +1338,10 @@ export default function AdminManagementView({
                 }
                 className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0] sm:col-span-2"
               />
+              <datalist id="tx-desc-options">
+                <option value="Despesas Fixas" />
+                <option value="Despesas Variáveis" />
+              </datalist>
               <select
                 value={txForm.type}
                 onChange={(e) =>
@@ -1128,7 +1354,9 @@ export default function AdminManagementView({
               >
                 <option value="venda_produto">Venda de Produto</option>
                 <option value="entrada_saldo">Saldo Atendimento</option>
-                <option value="despesa">Despesa / Compra</option>
+                <option value="despesa">Compra do Produto</option>
+                <option value="despesa">Despesas Fixas</option>
+                <option value="despesa">Despesas Variáveis</option>
               </select>
               <input
                 type="number"

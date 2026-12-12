@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -127,7 +127,7 @@ export default function CorteFinoApp() {
       clientPhone: '11987654321',
       barberId: 'bar_mateus',
       barberName: 'Mateus Silva',
-      serviceTitle: 'Corte Degradê Navalhado (Skin Fade)',
+      serviceTitle: 'Cabelos — Corte, Escova & Tratamento',
       classification: 'adulto',
       preferredDate: getUpcomingDays(0)[0].iso,
       preferredPeriod: 'tarde',
@@ -1300,54 +1300,54 @@ export default function CorteFinoApp() {
           <button
             type="button"
             onClick={() => navigateTo('inicio')}
-            className={`flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-0.5 py-1 text-[10px] font-semibold ${
+            className={`flex min-w-0 w-full flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-center text-[9px] leading-tight font-semibold ${
               activeTab === 'inicio' ? 'text-[#EC4899]' : 'text-[#cbd5e1]'
             }`}
           >
             <Home className="h-4 w-4 shrink-0" />
-            <span className="truncate">Início</span>
+            <span>Início</span>
           </button>
 
           <button
             type="button"
             onClick={() => navigateTo('servicos')}
-            className={`flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-0.5 py-1 text-[10px] font-semibold ${
+            className={`flex min-w-0 w-full flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-center text-[9px] leading-tight font-semibold ${
               activeTab === 'servicos' ? 'text-[#EC4899]' : 'text-[#cbd5e1]'
             }`}
           >
             <Scissors className="h-4 w-4 shrink-0" />
-            <span className="truncate">Serviços</span>
+            <span>Serviços</span>
           </button>
 
           <button
             type="button"
             onClick={() => navigateTo('agendar')}
-            className={`flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-0.5 py-1 text-[10px] font-semibold ${
+            className={`flex min-w-0 w-full flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-center text-[9px] leading-tight font-semibold ${
               activeTab === 'agendar' ? 'text-[#EC4899]' : 'text-[#cbd5e1]'
             }`}
           >
             <Calendar className="h-4 w-4 shrink-0" />
-            <span className="truncate">Agende Aqui</span>
+            <span>Agende Aqui</span>
           </button>
 
           <button
             type="button"
             onClick={() => navigateTo('pagamento')}
-            className={`flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-0.5 py-1 text-[10px] font-semibold ${
+            className={`flex min-w-0 w-full flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-center text-[9px] leading-tight font-semibold ${
               activeTab === 'pagamento' ? 'text-[#EC4899]' : 'text-[#cbd5e1]'
             }`}
           >
             <Calendar className="h-4 w-4 shrink-0" />
-            <span className="truncate">Pagamentos</span>
+            <span>Pagamentos</span>
           </button>
 
           <button
             type="button"
             onClick={handleLogout}
-            className="flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-0.5 py-1 text-[10px] font-semibold text-[#cbd5e1] hover:text-[#EC4899]"
+            className="flex min-w-0 w-full flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-center text-[9px] leading-tight font-semibold text-[#cbd5e1] hover:text-[#EC4899]"
           >
             <LogOut className="h-4 w-4 shrink-0" />
-            <span className="truncate">Sair</span>
+            <span>Sair</span>
           </button>
         </nav>
       </footer>

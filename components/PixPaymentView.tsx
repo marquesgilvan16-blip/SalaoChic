@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
@@ -69,7 +69,6 @@ export default function PixPaymentView({
 }: PixPaymentViewProps) {
   const [method, setMethod] = useState<PaymentMethod>('PIX');
   const [secondsLeft, setSecondsLeft] = useState(516); // 08:36 min
-  const [discountPercent, setDiscountPercent] = useState<number>(10);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [brCode, setBrCode] = useState<string>(
     '00020126580014br.gov.bcb.pix0136SalãoChic.reservas@barbearia.com.br'
@@ -79,12 +78,9 @@ export default function PixPaymentView({
   const servicesTotal = selectedServices.reduce((s, i) => s + i.price, 0);
   const addonsTotal = selectedAddons.reduce((s, p) => s + p.price, 0);
   const subtotal = Number((servicesTotal + addonsTotal).toFixed(2));
-  const discountAmount = Number(
-    (subtotal * (isNaN(discountPercent) ? 0 : discountPercent) / 100).toFixed(2)
-  );
-  const grandTotal = Number(Math.max(0, subtotal - discountAmount).toFixed(2));
-  const depositAmount = grandTotal;
-  const remainingAmount = 0;
+  const grandTotal = subtotal;
+  const depositAmount = Number((subtotal * 0.2).toFixed(2));
+  const remainingAmount = Number((subtotal - depositAmount).toFixed(2));
 
   useEffect(() => {
     if (confirmedAppointment) return;
@@ -316,34 +312,21 @@ export default function PixPaymentView({
             </div>
 
             <div className="flex items-center justify-between rounded-lg border border-[#EC4899]/40 bg-[#EC4899]/12 p-3">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-[#f472b6]">Desconto</span>
-                  <div className="flex items-center gap-1 rounded bg-[#0F172A] px-2 py-0.5 border border-white/10">
-                    <input
-                      type="number"
-                      min={0}
-                      max={100}
-                      value={discountPercent}
-                      onChange={(e) => setDiscountPercent(Number(e.target.value))}
-                      className="font-mono-tabular w-10 bg-transparent text-center text-xs font-bold text-[#f472b6] focus:outline-none"
-                    />
-                    <span className="text-xs font-bold text-[#f472b6]">%</span>
-                  </div>
-                </div>
+              <div className="space-y-0.5">
+                <span className="text-xs font-bold text-[#f472b6]">Sinal PIX (20%)</span>
                 <p className="text-[11px] text-[#cbd5e1]">
-                  Aplicado sobre o subtotal
+                  Pago agora para garantir sua reserva
                 </p>
               </div>
               <span className="font-mono-tabular text-xl font-bold text-[#f472b6]">
-                - {formatBRL(discountAmount)}
+                {formatBRL(depositAmount)}
               </span>
             </div>
 
             <div className="flex items-center justify-between pt-1 text-xs">
-              <span className="text-[#94a3b8]">Subtotal</span>
+              <span className="text-[#94a3b8]">Restante no salão (80%)</span>
               <span className="font-mono-tabular font-semibold text-[#e2e8f0]">
-                {formatBRL(subtotal)}
+                {formatBRL(remainingAmount)}
               </span>
             </div>
           </div>
@@ -522,6 +505,21 @@ export default function PixPaymentView({
               }`}
             />
           </button>
+
+          {(method === 'Especie' || method === 'Cartao') && (
+            <div className="space-y-3 rounded-xl border border-[#EC4899]/30 bg-[#0F172A] p-4">
+              <p className="text-xs leading-relaxed text-[#cbd5e1]">
+                O pagamento integral de <strong className="text-[#f472b6]">{formatBRL(grandTotal)}</strong> será realizado presencialmente no salão no dia do seu atendimento.
+              </p>
+              <button
+                type="button"
+                onClick={() => onConfirmPayment(method)}
+                className="flex h-11 w-full items-center justify-center rounded-xl bg-[#EC4899] px-4 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#F472B6]"
+              >
+                Confirmar reserva
+              </button>
+            </div>
+          )}
 
           <button
             type="button"

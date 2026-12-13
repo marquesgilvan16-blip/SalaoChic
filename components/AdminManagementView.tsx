@@ -157,6 +157,7 @@ export default function AdminManagementView({
   const [cashDateFilter, setCashDateFilter] = useState<DatePeriodFilter>('todos');
   const [cashTypeFilter, setCashTypeFilter] = useState<'todos' | 'entrada' | 'saida' | 'saldo' | 'cancelados'>('todos');
   const [historyServiceFilter, setHistoryServiceFilter] = useState<string>('todos');
+  const [waitlistStatusFilter, setWaitlistStatusFilter] = useState<'todos' | 'esperando' | 'notificado' | 'atendido' | 'cancelado'>('todos');
 
   const matchesDateFilter = (rawDate: string | undefined, filter: DatePeriodFilter) => {
     if (filter === 'todos' || filter === 'cancelados' || !rawDate) return true;
@@ -824,6 +825,15 @@ export default function AdminManagementView({
                 Valores: {formatBRL(filteredHistoryPaidTotal)}
               </span>
 
+              <button
+                type="button"
+                onClick={onOpenDriveSyncModal}
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#EC4899]/50 bg-[#0F172A] px-3 text-xs font-semibold text-[#f472b6] transition-colors hover:bg-[#EC4899] hover:text-black"
+              >
+                <FolderUp className="h-3.5 w-3.5" />
+                <span>Planilha Google Drive</span>
+              </button>
+
               <span className="font-mono-tabular text-xs text-[#f472b6]">
                 {filteredHistoryAppointments.length} registros
               </span>
@@ -899,7 +909,37 @@ export default function AdminManagementView({
             </span>
           </div>
 
-          {waitlist.length === 0 ? (
+          {/* Card de Filtros da Fila de Espera */}
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/8 bg-[#3F465C] p-3">
+            {(
+              [
+                { id: 'esperando', label: 'Esperando' },
+                { id: 'notificado', label: 'Cadeira' },
+                { id: 'atendido', label: 'Atendidos' },
+                { id: 'cancelado', label: 'Cancelado' },
+              ] as const
+            ).map((f) => {
+              const active = waitlistStatusFilter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() =>
+                    setWaitlistStatusFilter((prev) => (prev === f.id ? 'todos' : f.id))
+                  }
+                  className={`h-9 rounded-lg border px-3.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'border-[#EC4899] bg-[#EC4899] text-black font-bold'
+                      : 'border-white/10 bg-[#0F172A] text-[#cbd5e1] hover:border-[#EC4899]/50'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {waitlist.filter((w) => waitlistStatusFilter === 'todos' || w.status === waitlistStatusFilter).length === 0 ? (
             <div className="rounded-xl border border-white/8 bg-[#3F465C] p-10 text-center">
               <BellRing className="mx-auto h-8 w-8 text-[#71717a]" />
               <p className="mt-3 font-display text-base font-semibold text-[#e2e8f0]">
@@ -911,7 +951,9 @@ export default function AdminManagementView({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              {waitlist.map((item) => {
+              {waitlist
+                .filter((w) => waitlistStatusFilter === 'todos' || w.status === waitlistStatusFilter)
+                .map((item) => {
                 const callMsg = buildWaitlistCallWhatsAppMessage(item, 'Horário Liberado');
                 const waUrl = buildWaMeLink(item.clientPhone, callMsg);
 
@@ -999,9 +1041,10 @@ export default function AdminManagementView({
                         <button
                           type="button"
                           onClick={() => onUpdateWaitlistStatus(item.id, 'cancelado')}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs font-medium text-[#94a3b8] hover:text-rose-400"
+                          title="Enviar para lixeira e registrar no Histórico"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs font-medium text-[#94a3b8] hover:border-rose-500/50 hover:text-rose-400"
                         >
-                          <XCircle className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5" />
                           <span>Remover</span>
                         </button>
                       )}

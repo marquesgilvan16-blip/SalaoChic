@@ -1363,29 +1363,19 @@ export default function AdminManagementView({
           {showNewTx && (
             <form
               onSubmit={handleCreateTx}
-              className="grid grid-cols-1 gap-3 rounded-xl border border-[#EC4899]/40 bg-[#3F465C] p-4 sm:grid-cols-6"
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-[#EC4899]/40 bg-[#3F465C] p-3"
             >
+              {/* 2.1 Data */}
               <input
                 type="date"
                 aria-label="Data do lançamento"
                 defaultValue={new Date().toISOString().slice(0, 10)}
-                className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
+                className="h-9 w-32 rounded-lg border border-white/10 bg-[#0F172A] px-2 text-[11px] text-[#e2e8f0]"
               />
-              <input
-                type="text"
-                list="tx-desc-options"
-                placeholder="Descrição do lançamento"
-                value={txForm.description}
-                onChange={(e) =>
-                  setTxForm((p) => ({ ...p, description: e.target.value }))
-                }
-                className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0] sm:col-span-2"
-              />
-              <datalist id="tx-desc-options">
-                <option value="Despesas Fixas" />
-                <option value="Despesas Variáveis" />
-              </datalist>
+
+              {/* 2.2 Tipo: Caixa, Despesas Fixas, Despesas Variáveis, Estorno */}
               <select
+                aria-label="Tipo de movimentação"
                 value={txForm.type}
                 onChange={(e) =>
                   setTxForm((p) => ({
@@ -1393,28 +1383,79 @@ export default function AdminManagementView({
                     type: e.target.value as CashTransaction['type'],
                   }))
                 }
-                className="h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
+                className="h-9 w-36 rounded-lg border border-white/10 bg-[#0F172A] px-2 text-[11px] text-[#e2e8f0]"
               >
-                <option value="venda_produto">Venda de Produto</option>
-                <option value="entrada_saldo">Saldo Atendimento</option>
-                <option value="despesa">Compra do Produto</option>
+                <option value="entrada_saldo">Caixa</option>
                 <option value="despesa">Despesas Fixas</option>
                 <option value="despesa">Despesas Variáveis</option>
-                <option value="despesa">Exclusão / Estorno</option>
+                <option value="despesa">Estorno</option>
               </select>
+
+              {/* 2.3 Categoria: Aluguel, Água, Luz, Telefone, Pagamentos, Despesas */}
+              <select
+                aria-label="Categoria da movimentação"
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val) {
+                    setTxForm((p) => ({
+                      ...p,
+                      description: p.description ? `${val} - ${p.description}` : val,
+                    }));
+                  }
+                }}
+                defaultValue=""
+                className="h-9 w-32 rounded-lg border border-white/10 bg-[#0F172A] px-2 text-[11px] text-[#e2e8f0]"
+              >
+                <option value="" disabled>
+                  Categoria
+                </option>
+                <option value="Aluguel">Aluguel</option>
+                <option value="Água">Água</option>
+                <option value="Luz">Luz</option>
+                <option value="Telefone">Telefone</option>
+                <option value="Pagamentos">Pagamentos</option>
+                <option value="Despesas">Despesas</option>
+              </select>
+
+              {/* 2.4 Espaço para Descrição + Lixeira para limpar */}
+              <div className="flex flex-1 min-w-[160px] items-center gap-1.5">
+                <input
+                  type="text"
+                  placeholder="Descrição..."
+                  value={txForm.description}
+                  onChange={(e) =>
+                    setTxForm((p) => ({ ...p, description: e.target.value }))
+                  }
+                  className="h-9 w-full rounded-lg border border-white/10 bg-[#0F172A] px-2.5 text-[11px] text-[#e2e8f0]"
+                />
+                <button
+                  type="button"
+                  title="Limpar descrição e valor"
+                  aria-label="Limpar descrição e valor"
+                  onClick={() =>
+                    setTxForm((p) => ({ ...p, description: '', amount: '' }))
+                  }
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#0F172A] text-[#94a3b8] hover:border-rose-500/50 hover:text-rose-400"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
               <input
                 type="number"
                 step="0.01"
-                placeholder="Valor (R$)"
+                placeholder="R$"
                 value={txForm.amount}
                 onChange={(e) =>
                   setTxForm((p) => ({ ...p, amount: e.target.value }))
                 }
-                className="font-mono-tabular h-10 rounded-lg border border-white/10 bg-[#0F172A] px-3 text-xs text-[#e2e8f0]"
+                className="font-mono-tabular h-9 w-24 rounded-lg border border-white/10 bg-[#0F172A] px-2 text-[11px] text-[#e2e8f0]"
               />
+
+              {/* 2.5 Botão Registrar diminuído */}
               <button
                 type="submit"
-                className="h-10 rounded-lg bg-[#EC4899] px-4 text-xs font-bold text-white shadow-sm hover:bg-[#F472B6]"
+                className="h-9 rounded-lg bg-[#EC4899] px-3 text-[11px] font-bold text-white shadow-sm hover:bg-[#F472B6]"
               >
                 Registrar
               </button>

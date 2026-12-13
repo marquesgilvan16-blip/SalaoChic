@@ -79,7 +79,7 @@ export default function ServicesCatalogView({
             Serviços &amp; <span className="text-[#EC4899]">Experiências</span>
           </h1>
           <p className="mt-0.5 text-sm text-[#94a3b8]">
-            Mestria clássica, higiene rigorosa com lâmina descartável e pontualidade.
+            Beleza com mestria, higiene e pontualidade.
           </p>
         </div>
 

@@ -1357,6 +1357,7 @@ export default function AdminManagementView({
                 <option value="despesa">Compra do Produto</option>
                 <option value="despesa">Despesas Fixas</option>
                 <option value="despesa">Despesas Variáveis</option>
+                <option value="despesa">Exclusão / Estorno</option>
               </select>
               <input
                 type="number"

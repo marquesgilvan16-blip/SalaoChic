@@ -33,7 +33,7 @@ export const SERVICE_IMAGES: Record<ServiceImageKey, StaticImageData> = {
 export const PRODUCT_IMAGE: StaticImageData = cabelosImg;
 
 export const BARBER_IMAGES: Record<'mateus' | 'lucas' | 'thomas', StaticImageData> = {
-  mateus: barberMateusImg,
-  lucas: barberLucasImg,
-  thomas: barberThomasImg,
+  mateus: cabelosImg,
+  lucas: maquiagemImg,
+  thomas: esteticaFacialImg,
 };

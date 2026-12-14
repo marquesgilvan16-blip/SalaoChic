@@ -316,74 +316,9 @@ export const INITIAL_SUPPLIES: SupplyItem[] = [
   },
 ];
 
-export const INITIAL_APPOINTMENTS: AppointmentRecord[] = [
-  {
-    id: 'apt_demo_7905',
-    code: 'CHI-7905',
-    clientId: 'demo_client',
-    clientName: 'Fernanda Oliveira',
-    clientPhone: '11998765432',
-    barberId: 'bar_mateus',
-    barberName: 'Marina Silva',
-    serviceTitle: 'Cabelos — Corte, Escova & Tratamento',
-    addonTitle: 'Sérum Reparador de Pontas',
-    date: getUpcomingDays(0)[0].iso,
-    time: '14:00',
-    totalAmount: 103,
-    depositAmount: 20.6,
-    remainingAmount: 82.4,
-    paymentMethod: 'PIX',
-    status: 'confirmado',
-    loyaltyCredited: false,
-    whatsappClientSent: true,
-    whatsappBarberSent: true,
-    createdAtIso: new Date().toISOString(),
-  },
-  {
-    id: 'apt_demo_7904',
-    code: 'CHI-7904',
-    clientId: 'demo_client',
-    clientName: 'Juliana Almeida',
-    clientPhone: '11991234567',
-    barberId: 'bar_lucas',
-    barberName: 'Camila Andrade',
-    serviceTitle: 'Manicure — Manicure Completa & Esmaltação em Gel',
-    date: getUpcomingDays(0)[0].iso,
-    time: '10:30',
-    totalAmount: 95,
-    depositAmount: 19,
-    remainingAmount: 76,
-    paymentMethod: 'PIX',
-    status: 'concluido',
-    loyaltyCredited: true,
-    whatsappClientSent: true,
-    whatsappBarberSent: true,
-    createdAtIso: new Date(Date.now() - 3600 * 1000 * 4).toISOString(),
-  },
-];
+export const INITIAL_APPOINTMENTS: AppointmentRecord[] = [];
 
-export const INITIAL_TRANSACTIONS: CashTransaction[] = [
-  {
-    id: 'tx_demo_1',
-    appointmentId: 'apt_demo_7905',
-    clientId: 'demo_client',
-    description: 'Sinal 20% PIX · CHI-7905 (Fernanda Oliveira)',
-    type: 'entrada_sinal',
-    method: 'PIX',
-    amount: 20.6,
-    createdAtIso: new Date().toISOString(),
-  },
-  {
-    id: 'tx_demo_2',
-    appointmentId: 'apt_demo_7904',
-    clientId: 'demo_client',
-    description: 'Quitação completa · CHI-7904 (Juliana Almeida)',
-    type: 'entrada_saldo',
-    method: 'Cartao',
-    amount: 95,
-    createdAtIso: new Date(Date.now() - 3600 * 1000 * 4).toISOString(),
-  },
-];
+export const INITIAL_TRANSACTIONS: CashTransaction[] = [];
 
 export const TIME_SLOTS = [
   '07:45',
@@ -515,3 +450,40 @@ export function buildWaMeLink(phone: string, message: string): string {
 }
 
 export const SalãoChic_SERVICES = CORTEFINO_SERVICES;
+
+// Numeração de agendamento: SERVIÇO-PROFISSIONAL-NÚMERO (ex.: CB-MS-0001).
+// Número sequencial por serviço, reiniciando a cada dia; cancelado não reaproveita.
+export const SERVICE_CODE_PREFIX: Record<ServiceCategory, string> = {
+  Cabelos: 'CB',
+  Manicure: 'MN',
+  Pedicure: 'PD',
+  'Estética Facial': 'EF',
+  Maquiagem: 'MQ',
+  Depilação: 'DP',
+};
+
+export function professionalInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'SC';
+  const first = parts[0][0] || '';
+  const last = parts.length > 1 ? parts[parts.length - 1][0] || '' : '';
+  return `${first}${last}`.toUpperCase();
+}
+
+export function buildAppointmentCode(params: {
+  serviceCategory: ServiceCategory;
+  professionalName: string;
+  date: string;
+  existing: Pick<AppointmentRecord, 'code' | 'date'>[];
+}): string {
+  const prefix = SERVICE_CODE_PREFIX[params.serviceCategory];
+  const pattern = new RegExp(`^${prefix}-[A-Z]{2}-(\\d{4})$`);
+  let max = 0;
+  for (const apt of params.existing) {
+    if (apt.date !== params.date) continue;
+    const match = pattern.exec(apt.code || '');
+    if (match) max = Math.max(max, parseInt(match[1], 10));
+  }
+  const next = String(max + 1).padStart(4, '0');
+  return `${prefix}-${professionalInitials(params.professionalName)}-${next}`;
+}

@@ -53,6 +53,8 @@ import {
   buildClientWhatsAppMessage,
   buildWaitlistCallWhatsAppMessage,
   buildWaMeLink,
+  buildAppointmentCode,
+  TIME_SLOTS,
   computeLoyaltyTier,
   getUpcomingDays,
 } from '@/lib/types';
@@ -165,6 +167,7 @@ export default function CorteFinoApp() {
   const [driveError, setDriveError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [welcomeResetKey, setWelcomeResetKey] = useState(0);
 
   const navigateTo = (tab: AppTab, subTab?: AdminSubTab) => {
     setActiveTab(tab);
@@ -186,11 +189,21 @@ export default function CorteFinoApp() {
     if (typeof window !== 'undefined') {
       try {
         const savedApts = window.localStorage.getItem('SalãoChic_apts_v1');
-        if (savedApts) setAppointments(JSON.parse(savedApts));
+        if (savedApts)
+          setAppointments(
+            (JSON.parse(savedApts) as AppointmentRecord[]).filter(
+              (a) => a.id !== 'apt_demo_7905' && a.id !== 'apt_demo_7904'
+            )
+          );
         const savedSups = window.localStorage.getItem('SalãoChic_sups_v1');
         if (savedSups) setSupplies(JSON.parse(savedSups));
         const savedTxs = window.localStorage.getItem('SalãoChic_txs_v1');
-        if (savedTxs) setTransactions(JSON.parse(savedTxs));
+        if (savedTxs)
+          setTransactions(
+            (JSON.parse(savedTxs) as CashTransaction[]).filter(
+              (t) => t.id !== 'tx_demo_1' && t.id !== 'tx_demo_2'
+            )
+          );
         const savedStamps = window.localStorage.getItem('SalãoChic_stamps_v1');
         if (savedStamps) setUserStamps(Number(savedStamps) || 3);
         const savedWaitlist = window.localStorage.getItem('SalãoChic_waitlist_v1');
@@ -548,6 +561,22 @@ export default function CorteFinoApp() {
 
   const handleConfirmPayment = async (method: PaymentMethod) => {
     if (selectedServices.length === 0) return;
+
+    // Trava anti-duplicidade: mesma profissional, mesmo dia e horário.
+    // Bloqueia antes de gerar qualquer código e indica horários livres.
+    const slotKey = `${activeBarber.id}_${selectedDate}_${selectedTime}`;
+    if (occupiedSlotKeys.has(slotKey)) {
+      const freeTimes = TIME_SLOTS.filter(
+        (t) => !occupiedSlotKeys.has(`${activeBarber.id}_${selectedDate}_${t}`)
+      );
+      showToast(
+        freeTimes.length > 0
+          ? `${activeBarber.name} já tem agendamento às ${selectedTime}. Horários livres: ${freeTimes.join(', ')}.`
+          : `${activeBarber.name} já tem agendamento às ${selectedTime} e não há horários livres neste dia.`
+      );
+      return;
+    }
+
     setIsSubmittingBooking(true);
 
     try {
@@ -557,8 +586,14 @@ export default function CorteFinoApp() {
       const depositAmount = Number((totalAmount * 0.2).toFixed(2));
       const remainingAmount = Number((totalAmount - depositAmount).toFixed(2));
 
-      const randomNum = Math.floor(1000 + Math.random() * 8999);
-      const code = `CHI-${randomNum}`;
+      // Código gerado só na confirmação: SERVIÇO-PROFISSIONAL-NÚMERO do dia.
+      // Com mais de um serviço, vale a categoria do primeiro selecionado.
+      const code = buildAppointmentCode({
+        serviceCategory: selectedServices[0].category,
+        professionalName: activeBarber.name,
+        date: selectedDate,
+        existing: appointments,
+      });
       const aptId = `apt_${Date.now()}`;
       const clientUid = user?.uid || 'guest_session';
 
@@ -1041,6 +1076,8 @@ export default function CorteFinoApp() {
     setDriveToken(null);
     setClientName('');
     setClientPhone('');
+    setPreferredBarberId('any');
+    setWelcomeResetKey((k) => k + 1);
     setSelectedServiceIds([]);
     setSelectedBarberId('');
     setIsDrawerOpen(false);
@@ -1160,6 +1197,7 @@ export default function CorteFinoApp() {
           >
             {activeTab === 'inicio' && (
               <WelcomeAccessView
+                key={welcomeResetKey}
                 clientName={clientName}
                 clientPhone={clientPhone}
                 preferredBarberId={preferredBarberId}
@@ -1460,10 +1498,7 @@ export default function CorteFinoApp() {
 
             <button
               type="button"
-              onClick={() => {
-                logoutFirebase();
-                navigateTo('inicio');
-              }}
+              onClick={handleLogout}
               className="group inline-flex h-10 items-center gap-2 border-b-2 border-transparent px-1 text-xs font-semibold text-[#EC4899] transition-colors hover:border-[#EC4899]/40 hover:text-[#F472B6] whitespace-nowrap"
             >
               <LogOut className="h-3.5 w-3.5 text-[#e2e8f0] transition-colors group-hover:text-[#f472b6]" />

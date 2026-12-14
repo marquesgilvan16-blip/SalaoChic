@@ -149,7 +149,7 @@ export default function WelcomeAccessView({
             <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold text-[#f472b6]">
-                  Oferta de Boas-vindas · Clube do Cavalheiro
+                  Oferta de Boas-vindas · Clube das Divas
                 </p>
                 <h2 className="font-display text-xl font-bold text-[#e2e8f0]">
                   Combo Real: Corte + Hidratação

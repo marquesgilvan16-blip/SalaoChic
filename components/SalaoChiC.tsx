@@ -99,8 +99,8 @@ export default function CorteFinoApp() {
   const [authLoading, setAuthLoading] = useState(false);
 
   // Client booking state
-  const [clientName, setClientName] = useState('Arthur Pendelton');
-  const [clientPhone, setClientPhone] = useState('(11) 99999-9999');
+  const [clientName, setClientName] = useState('');
+  const [clientPhone, setClientPhone] = useState('');
   const [preferredBarberId, setPreferredBarberId] = useState('any');
   const [classification, setClassification] =
     useState<CustomerClassification>('adulto');
@@ -218,7 +218,7 @@ export default function CorteFinoApp() {
         setDriveToken(token || getCachedDriveToken());
         if (firebaseUser.displayName) {
           setClientName((prev) =>
-            prev === 'Arthur Pendelton' ? firebaseUser.displayName || prev : prev
+            prev === '' ? firebaseUser.displayName || prev : prev
           );
         }
 
@@ -558,7 +558,7 @@ export default function CorteFinoApp() {
       const remainingAmount = Number((totalAmount - depositAmount).toFixed(2));
 
       const randomNum = Math.floor(1000 + Math.random() * 8999);
-      const code = `BAR-${randomNum}`;
+      const code = `CHI-${randomNum}`;
       const aptId = `apt_${Date.now()}`;
       const clientUid = user?.uid || 'guest_session';
 
@@ -567,7 +567,7 @@ export default function CorteFinoApp() {
         code,
         clientId: clientUid,
         clientName: clientName.trim() || 'Cliente SalãoChic',
-        clientPhone: clientPhone.trim() || '(11) 99999-9999',
+        clientPhone: clientPhone.trim(),
         classification,
         barberId: activeBarber.id,
         barberName: activeBarber.name,
@@ -1007,7 +1007,7 @@ export default function CorteFinoApp() {
       setShowDriveModal(false);
       setActiveTab('admin');
       setAdminSubTab('drive');
-      showToast('Estrutura salva na pasta Barbearia_Gestão_App_V1!');
+      showToast('Estrutura salva na pasta SalãoChic_Gestão_App_V1!');
     } catch (err) {
       console.error('Drive sync error:', err);
       setDriveError(

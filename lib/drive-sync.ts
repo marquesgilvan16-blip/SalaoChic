@@ -9,7 +9,7 @@ import {
   WhatsAppLogRecord,
 } from './types';
 
-export const DRIVE_FOLDER_NAME = 'Barbearia_Gestão_App_V1';
+export const DRIVE_FOLDER_NAME = 'SalãoChic_Gestão_App_V1';
 
 export interface DriveSyncPayload {
   services: ServiceItem[];

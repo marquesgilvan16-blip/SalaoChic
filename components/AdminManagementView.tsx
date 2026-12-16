@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   CalendarClock,
   History,
@@ -41,6 +41,11 @@ import {
 } from '@/lib/types';
 import { DRIVE_FOLDER_NAME, DriveSyncResult } from '@/lib/drive-sync';
 import GoogleSignInButton from './GoogleSignInButton';
+import {
+  registerAdminWithEmailPassword,
+  signInAdminWithEmailPassword,
+  sendAdminPasswordReset,
+} from '@/lib/firebase';
 
 interface AdminManagementViewProps {
   activeSubTab: AdminSubTab;
@@ -56,6 +61,7 @@ interface AdminManagementViewProps {
   isSignedIn: boolean;
   isAdmin: boolean;
   authLoading: boolean;
+  adminDataError?: string | null;
   driveSyncResult: DriveSyncResult | null;
   driveError: string | null;
   onUpdateAppointmentStatus: (
@@ -99,20 +105,446 @@ const STATUS_LABELS: Record<AppointmentStatus, string> = {
   cancelado: 'Cancelado',
 };
 
-export default function AdminManagementView({
+// ---------------------------------------------------------------------------
+// Entrada do Administrador, isolada do painel interno.
+//
+// Este componente não recebe nem calcula dados do painel. Todo erro
+// esperado do Firebase, de rede, de domínio ou de validação vira mensagem
+// dentro do cartão. Ele só sai de cena quando o aplicativo confirma
+// administrador com e-mail verificado; aí o painel interno é montado.
+// Sem entrada pelo Google aqui: Google fica só para o backup no Drive,
+// dentro do painel já aberto.
+// ---------------------------------------------------------------------------
+
+type AdminAuthTab = 'cadastrar' | 'entrar';
+type AdminAuthAction = 'cadastrar' | 'entrar' | 'recuperar' | null;
+type AdminAuthMessage = {
+  kind: 'erro' | 'sucesso' | 'info';
+  text: string;
+} | null;
+
+function adminAuthErrorMessage(err: unknown): string {
+  const code =
+    err && typeof err === 'object' && 'code' in err
+      ? String((err as { code?: unknown }).code || '')
+      : '';
+
+  switch (code) {
+    case 'admin/not-admin-email':
+    case 'admin/not-admin':
+      return 'Este acesso é só para o e-mail do administrador. Confira o e-mail digitado.';
+    case 'admin/email-not-verified':
+      return 'Confirme seu e-mail pelo link que enviamos e depois entre de novo. Se não encontrar, confira spam/lixo eletrônico.';
+    case 'admin/verification-send-failed':
+      return 'A conta foi criada, mas não conseguimos enviar a verificação agora. Use a aba “Já cadastrei — entrar” para tentar reenviar o link.';
+    case 'admin/auth-unavailable':
+      return 'O login não está disponível neste navegador agora. Recarregue a página e tente de novo.';
+    case 'auth/email-already-in-use':
+    case 'auth/credential-already-in-use':
+    case 'auth/account-exists-with-different-credential':
+      return 'Este e-mail já tem cadastro. Entre na aba “Já cadastrei — entrar” ou use “Esqueci minha senha” para definir a senha.';
+    case 'auth/weak-password':
+      return 'Senha fraca. Use pelo menos 8 caracteres, com letra e número.';
+    case 'auth/invalid-email':
+    case 'auth/missing-email':
+      return 'Informe um e-mail válido.';
+    case 'auth/missing-password':
+      return 'Informe a senha.';
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+    case 'auth/invalid-login-credentials':
+      return 'E-mail ou senha não conferem. Confira e tente de novo.';
+    case 'auth/user-disabled':
+      return 'Esta conta está desativada. Confira a conta do administrador no Firebase.';
+    case 'auth/too-many-requests':
+      return 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
+    case 'auth/network-request-failed':
+    case 'auth/timeout':
+      return 'Sem conexão com o servidor. Confira a internet e tente de novo.';
+    case 'auth/operation-not-allowed':
+    case 'auth/admin-restricted-operation':
+      return 'O login por e-mail e senha ainda não foi ativado no Firebase deste aplicativo.';
+    case 'auth/unauthorized-domain':
+    case 'auth/app-not-authorized':
+      return 'Este endereço ainda não está autorizado no Firebase. Avise para conferir os domínios autorizados.';
+    case 'auth/invalid-api-key':
+    case 'auth/api-key-not-valid':
+      return 'A configuração do Firebase deste aplicativo não foi aceita. Avise para conferir a chave e o projeto.';
+    case 'auth/requires-recent-login':
+      return 'Por segurança, entre de novo para continuar.';
+    case 'auth/expired-action-code':
+    case 'auth/invalid-action-code':
+      return 'Este link expirou ou já foi usado. Peça um novo link e tente de novo.';
+    case 'auth/quota-exceeded':
+      return 'O limite de envios foi atingido por agora. Aguarde e tente de novo.';
+    case 'auth/captcha-check-failed':
+      return 'A verificação de segurança não foi concluída. Recarregue a página e tente de novo.';
+    case 'auth/internal-error':
+      return 'O servidor de login respondeu com erro interno. Aguarde um pouco e tente de novo.';
+    default:
+      return 'Não foi possível concluir agora. Confira os dados, recarregue a página se precisar e tente de novo.';
+  }
+}
+
+function AdminAccessPanel({ authLoading }: { authLoading: boolean }) {
+  const [authTab, setAuthTab] = useState<AdminAuthTab>('cadastrar');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [adminConfirmPassword, setAdminConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [message, setMessage] = useState<AdminAuthMessage>(null);
+  const [busyAction, setBusyAction] = useState<AdminAuthAction>(null);
+  const submittingRef = useRef(false);
+
+  const busy = authLoading || busyAction !== null;
+  const email = adminEmail.trim().toLowerCase();
+  const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const senhaValida =
+    adminPassword.length >= 8 &&
+    /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(adminPassword) &&
+    /\d/.test(adminPassword);
+
+  const showError = (text: string) => setMessage({ kind: 'erro', text });
+
+  const changeTab = (tab: AdminAuthTab) => {
+    if (busy) return;
+    setAuthTab(tab);
+    setMessage(null);
+    setAdminPassword('');
+    setAdminConfirmPassword('');
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+  };
+
+  const validateSubmit = (): string | null => {
+    if (!emailValido) return 'Informe um e-mail válido.';
+    if (!senhaValida) {
+      return 'Use uma senha com pelo menos 8 caracteres, com letra e número.';
+    }
+    if (authTab === 'cadastrar' && adminPassword !== adminConfirmPassword) {
+      return 'As senhas não coincidem. Digite a mesma senha nos dois campos.';
+    }
+    return null;
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy || submittingRef.current) return;
+
+    const validationError = validateSubmit();
+    if (validationError) {
+      showError(validationError);
+      return;
+    }
+
+    submittingRef.current = true;
+    setBusyAction(authTab);
+    setMessage({
+      kind: 'info',
+      text:
+        authTab === 'cadastrar'
+          ? 'Criando o cadastro do administrador...'
+          : 'Conferindo e-mail e senha...',
+    });
+
+    try {
+      if (authTab === 'cadastrar') {
+        await registerAdminWithEmailPassword('', email, adminPassword);
+        setAdminPassword('');
+        setAdminConfirmPassword('');
+        setShowPassword(false);
+        setShowConfirmPassword(false);
+        setAuthTab('entrar');
+        setMessage({
+          kind: 'sucesso',
+          text: 'Cadastro criado. Enviamos um link de verificação para o seu e-mail; confirme o e-mail e depois entre com e-mail e senha.',
+        });
+      } else {
+        await signInAdminWithEmailPassword(email, adminPassword);
+        setAdminPassword('');
+        setShowPassword(false);
+        setMessage({
+          kind: 'sucesso',
+          text: 'Entrada confirmada. Abrindo o painel...',
+        });
+        // O aplicativo só monta o painel interno depois de confirmar
+        // administrador com e-mail verificado.
+      }
+    } catch (err) {
+      showError(adminAuthErrorMessage(err));
+    } finally {
+      submittingRef.current = false;
+      setBusyAction(null);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    if (busy || submittingRef.current) return;
+    if (!emailValido) {
+      showError('Informe o e-mail do administrador para recuperar a senha.');
+      return;
+    }
+
+    submittingRef.current = true;
+    setBusyAction('recuperar');
+    setMessage({ kind: 'info', text: 'Enviando o link de recuperação...' });
+
+    try {
+      await sendAdminPasswordReset(email);
+      setMessage({
+        kind: 'sucesso',
+        text: 'Enviamos o link de recuperação para o e-mail informado. Abra o link para definir a nova senha e depois entre.',
+      });
+    } catch (err) {
+      showError(adminAuthErrorMessage(err));
+    } finally {
+      submittingRef.current = false;
+      setBusyAction(null);
+    }
+  };
+
+  const messageClassName =
+    message?.kind === 'sucesso'
+      ? 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+      : message?.kind === 'info'
+        ? 'border border-[#EC4899]/50 bg-[#EC4899]/10 text-[#f9a8d4]'
+        : 'border border-[#ffb4ab]/40 bg-[#ffb4ab]/10 text-[#ffb4ab]';
+
+  return (
+    <div className="mx-auto max-w-xl py-8">
+      <div className="rounded-2xl border border-white/10 bg-[#3F465C] p-6 sm:p-8 shadow-2xl space-y-6">
+        <div className="space-y-1">
+          <h1 className="font-display text-2xl font-bold text-white">
+            Acesso ao Painel
+          </h1>
+          <p className="text-sm text-[#cbd5e1]">
+            Para gerenciar serviços, agenda, profissionais e o Clube Chic VIP
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Acesso do administrador">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={authTab === 'cadastrar'}
+            disabled={busy}
+            onClick={() => changeTab('cadastrar')}
+            className={`rounded-full px-5 py-2 text-xs font-bold transition-colors disabled:opacity-60 ${
+              authTab === 'cadastrar'
+                ? 'bg-[#EC4899] text-white'
+                : 'border border-white/15 bg-transparent text-[#cbd5e1] hover:border-[#EC4899]/60'
+            }`}
+          >
+            Cadastrar senha
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={authTab === 'entrar'}
+            disabled={busy}
+            onClick={() => changeTab('entrar')}
+            className={`rounded-full px-5 py-2 text-xs font-bold transition-colors disabled:opacity-60 ${
+              authTab === 'entrar'
+                ? 'bg-[#EC4899] text-white'
+                : 'border border-white/15 bg-transparent text-[#cbd5e1] hover:border-[#EC4899]/60'
+            }`}
+          >
+            Já cadastrei — entrar
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <div className="space-y-1.5">
+            <label htmlFor="admin-email" className="block text-xs font-bold text-white">
+              E-mail
+            </label>
+            <div className="relative flex items-center">
+              <Send className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#94a3b8]" />
+              <input
+                id="admin-email"
+                type="email"
+                autoComplete="email"
+                disabled={busy}
+                value={adminEmail}
+                onChange={(e) => setAdminEmail(e.target.value)}
+                placeholder="Ex.: admin@salaochic.com.br"
+                className="h-12 w-full rounded-xl border border-white/10 bg-[#0F172A] pl-10 pr-4 text-sm text-[#e2e8f0] placeholder:text-[#64748b] focus:border-[#EC4899] focus:outline-none disabled:opacity-60"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label htmlFor="admin-password" className="block text-xs font-bold text-white">
+                Senha
+              </label>
+              <button
+                type="button"
+                onClick={handlePasswordReset}
+                disabled={busy}
+                className="text-xs font-semibold text-[#EC4899] hover:text-[#F472B6] disabled:opacity-60"
+              >
+                {busyAction === 'recuperar' ? 'Enviando link...' : 'Esqueci minha senha'}
+              </button>
+            </div>
+            <div className="relative flex items-center">
+              <Lock className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#94a3b8]" />
+              <input
+                id="admin-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={authTab === 'cadastrar' ? 'new-password' : 'current-password'}
+                disabled={busy}
+                value={adminPassword}
+                onChange={(e) => setAdminPassword(e.target.value)}
+                placeholder="8+ caracteres, com letra e número"
+                className="h-12 w-full rounded-xl border border-white/10 bg-[#0F172A] pl-10 pr-20 text-sm text-[#e2e8f0] placeholder:text-[#64748b] focus:border-[#EC4899] focus:outline-none disabled:opacity-60"
+              />
+              <button
+                type="button"
+                disabled={busy}
+                aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-3.5 text-xs font-bold text-[#EC4899] hover:text-[#F472B6] disabled:opacity-60"
+              >
+                {showPassword ? 'Ocultar' : 'Mostrar'}
+              </button>
+            </div>
+          </div>
+
+          {authTab === 'cadastrar' && (
+            <div className="space-y-1.5">
+              <label htmlFor="admin-confirm-password" className="block text-xs font-bold text-white">
+                Confirmar senha
+              </label>
+              <div className="relative flex items-center">
+                <Lock className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#94a3b8]" />
+                <input
+                  id="admin-confirm-password"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  disabled={busy}
+                  value={adminConfirmPassword}
+                  onChange={(e) => setAdminConfirmPassword(e.target.value)}
+                  placeholder="Digite a mesma senha de novo"
+                  className="h-12 w-full rounded-xl border border-white/10 bg-[#0F172A] pl-10 pr-20 text-sm text-[#e2e8f0] placeholder:text-[#64748b] focus:border-[#EC4899] focus:outline-none disabled:opacity-60"
+                />
+                <button
+                  type="button"
+                  disabled={busy}
+                  aria-label={showConfirmPassword ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'}
+                  onClick={() => setShowConfirmPassword((v) => !v)}
+                  className="absolute right-3.5 text-xs font-bold text-[#EC4899] hover:text-[#F472B6] disabled:opacity-60"
+                >
+                  {showConfirmPassword ? 'Ocultar' : 'Mostrar'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {message && (
+            <p
+              role={message.kind === 'erro' ? 'alert' : 'status'}
+              aria-live="polite"
+              className={`rounded-lg px-3 py-2 text-xs font-medium ${messageClassName}`}
+            >
+              {message.text}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="mt-2 flex h-12 w-full items-center justify-center rounded-xl bg-[#EC4899] px-4 text-sm font-bold text-white shadow-md transition-colors hover:bg-[#F472B6] disabled:opacity-60"
+          >
+            {busyAction === 'cadastrar'
+              ? 'Cadastrando...'
+              : busyAction === 'entrar'
+                ? 'Entrando...'
+                : authTab === 'cadastrar'
+                  ? 'Cadastrar senha e acessar o painel'
+                  : 'Acessar o painel'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// Se algum dado interno inesperado quebrar a renderização do painel, a
+// falha fica contida aqui com mensagem recuperável e botão para tentar de
+// novo, em vez de virar Application error na página inteira.
+class AdminPanelErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    console.warn('Falha ao abrir o painel interno:', error);
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children;
+    return (
+      <div className="mx-auto max-w-xl py-8">
+        <div className="rounded-2xl border border-white/10 bg-[#3F465C] p-6 sm:p-8 shadow-2xl space-y-4">
+          <h1 className="font-display text-2xl font-bold text-white">
+            Painel temporariamente indisponível
+          </h1>
+          <p className="text-sm leading-relaxed text-[#cbd5e1]">
+            A entrada foi confirmada, mas algum dado do painel não carregou
+            como esperado. Nenhum dado foi apagado. Tente abrir de novo; se
+            continuar, avise em qual aba aconteceu.
+          </p>
+          <button
+            type="button"
+            onClick={() => this.setState({ hasError: false })}
+            className="flex h-12 w-full items-center justify-center rounded-xl bg-[#EC4899] px-4 text-sm font-bold text-white shadow-md transition-colors hover:bg-[#F472B6]"
+          >
+            Tentar abrir o painel de novo
+          </button>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default function AdminManagementView(props: AdminManagementViewProps) {
+  if (!props.isAdmin) {
+    return <AdminAccessPanel authLoading={props.authLoading} />;
+  }
+
+  return (
+    <AdminPanelErrorBoundary>
+      <AdminPanelContent {...props} />
+    </AdminPanelErrorBoundary>
+  );
+}
+
+function AdminPanelContent({
   activeSubTab,
   onChangeSubTab,
-  appointments,
-  barbers,
-  waitlist = [],
-  supplies,
-  transactions,
-  whatsappLogs,
-  userStamps,
+  appointments: rawAppointments,
+  barbers: rawBarbers,
+  waitlist: rawWaitlist = [],
+  supplies: rawSupplies,
+  transactions: rawTransactions,
+  whatsappLogs: rawWhatsappLogs,
+  userStamps: rawUserStamps,
   userEmail,
   isSignedIn,
   isAdmin,
   authLoading,
+  adminDataError,
   driveSyncResult,
   driveError,
   onUpdateAppointmentStatus,
@@ -126,6 +558,108 @@ export default function AdminManagementView({
   onGoogleLogin,
   onOpenDriveSyncModal,
 }: AdminManagementViewProps) {
+  // O painel interno só é montado para administrador verificado. Mesmo
+  // assim, toda lista é saneada antes de qualquer cálculo: dado antigo,
+  // compartilhado ou incompleto mostra campo vazio/R$ 0,00, nunca derruba
+  // a tela com Application error.
+  const safeText = (value: unknown, fallback = ''): string =>
+    typeof value === 'string' ? value : fallback;
+  const safeNumber = (value: unknown): number => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  };
+  const safeRecords = <T,>(value: unknown): T[] =>
+    Array.isArray(value)
+      ? (value.filter(
+          (item) => Boolean(item) && typeof item === 'object'
+        ) as T[])
+      : [];
+  const appointments = safeRecords<AppointmentRecord>(rawAppointments).map(
+    (apt) => ({
+      ...apt,
+      id: safeText(apt.id),
+      code: safeText(apt.code),
+      clientId: safeText(apt.clientId),
+      clientName: safeText(apt.clientName, 'Cliente'),
+      clientPhone: safeText(apt.clientPhone),
+      barberId: safeText(apt.barberId),
+      barberName: safeText(apt.barberName),
+      serviceTitle: safeText(apt.serviceTitle),
+      addonTitle: safeText(apt.addonTitle) || undefined,
+      date: safeText(apt.date),
+      time: safeText(apt.time),
+      totalAmount: safeNumber(apt.totalAmount),
+      depositAmount: safeNumber(apt.depositAmount),
+      remainingAmount: safeNumber(apt.remainingAmount),
+      createdAtIso: safeText(apt.createdAtIso),
+    })
+  );
+  const barbers = safeRecords<BarberProfile>(rawBarbers).map((barber) => ({
+    ...barber,
+    id: safeText(barber.id),
+    name: safeText(barber.name),
+    specialty: safeText(barber.specialty),
+    rating: safeNumber(barber.rating),
+    whatsappPhone: safeText(barber.whatsappPhone),
+  }));
+  const waitlist = safeRecords<WaitlistRecord>(rawWaitlist).map((item) => ({
+    ...item,
+    id: safeText(item.id),
+    clientName: safeText(item.clientName, 'Cliente'),
+    clientPhone: safeText(item.clientPhone),
+    barberId: safeText(item.barberId),
+    barberName: safeText(item.barberName),
+    serviceTitle: safeText(item.serviceTitle),
+    preferredDate: safeText(item.preferredDate),
+    preferredPeriod: (['qualquer', 'manha', 'tarde', 'noite'].includes(
+      safeText(item.preferredPeriod)
+    )
+      ? safeText(item.preferredPeriod)
+      : 'qualquer') as WaitlistRecord['preferredPeriod'],
+    status: (['esperando', 'notificado', 'atendido', 'cancelado'].includes(
+      safeText(item.status)
+    )
+      ? safeText(item.status)
+      : 'esperando') as WaitlistRecord['status'],
+    createdAtIso: safeText(item.createdAtIso),
+    notes: safeText(item.notes) || undefined,
+  }));
+  const supplies = safeRecords<SupplyItem>(rawSupplies).map((item) => ({
+    ...item,
+    id: safeText(item.id),
+    name: safeText(item.name, 'Item sem nome'),
+    category: safeText(item.category, 'Geral'),
+    quantity: safeNumber(item.quantity),
+    unit: safeText(item.unit, 'unid') || 'unid',
+    minStock: safeNumber(item.minStock),
+    unitCost: safeNumber(item.unitCost),
+    updatedAtIso: safeText(item.updatedAtIso),
+  }));
+  const transactions = safeRecords<CashTransaction>(rawTransactions).map(
+    (tx) => ({
+      ...tx,
+      id: safeText(tx.id),
+      appointmentId: safeText(tx.appointmentId) || undefined,
+      clientId: safeText(tx.clientId),
+      description: safeText(tx.description),
+      amount: safeNumber(tx.amount),
+      createdAtIso: safeText(tx.createdAtIso),
+    })
+  );
+  const whatsappLogs = safeRecords<WhatsAppLogRecord>(rawWhatsappLogs).map(
+    (log) => ({
+      ...log,
+      id: safeText(log.id),
+      appointmentId: safeText(log.appointmentId),
+      clientId: safeText(log.clientId),
+      recipientName: safeText(log.recipientName),
+      recipientPhone: safeText(log.recipientPhone),
+      messagePreview: safeText(log.messagePreview),
+      waMeUrl: safeText(log.waMeUrl),
+      createdAtIso: safeText(log.createdAtIso),
+    })
+  );
+  const userStamps = safeNumber(rawUserStamps);
   const [showNewSupply, setShowNewSupply] = useState(false);
   const [supplyForm, setSupplyForm] = useState({
     name: '',
@@ -361,169 +895,6 @@ export default function AdminManagementView({
     },
   ];
 
-  const [authTab, setAuthTab] = useState<'cadastrar' | 'entrar'>('cadastrar');
-  const [adminEmail, setAdminEmail] = useState('');
-  const [adminPassword, setAdminPassword] = useState('');
-  const [adminConfirmPassword, setAdminConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [authMessage, setAuthMessage] = useState<string | null>(null);
-
-  if (!isAdmin) {
-    const handleAdminPasswordSubmit = (e: React.FormEvent) => {
-      e.preventDefault();
-      if (!adminEmail.trim() || adminPassword.length < 8) {
-        setAuthMessage('Informe um e-mail válido e senha com 8+ caracteres.');
-        return;
-      }
-      if (authTab === 'cadastrar' && adminPassword !== adminConfirmPassword) {
-        setAuthMessage('As senhas não coincidem.');
-        return;
-      }
-      setAuthMessage(null);
-      onGoogleLogin();
-    };
-
-    return (
-      <div className="mx-auto max-w-xl py-8">
-        <div className="rounded-2xl border border-white/10 bg-[#3F465C] p-6 sm:p-8 shadow-2xl space-y-6">
-          <div className="space-y-1">
-            <h1 className="font-display text-2xl font-bold text-white">
-              Acesso ao Painel
-            </h1>
-            <p className="text-sm text-[#cbd5e1]">
-              Para gerenciar serviços, agenda, profissionais e o Clube Chic VIP
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setAuthTab('cadastrar');
-                setAuthMessage(null);
-              }}
-              className={`rounded-full px-5 py-2 text-xs font-bold transition-colors ${
-                authTab === 'cadastrar'
-                  ? 'bg-[#EC4899] text-white'
-                  : 'border border-white/15 bg-transparent text-[#cbd5e1] hover:border-[#EC4899]/60'
-              }`}
-            >
-              Cadastrar senha
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAuthTab('entrar');
-                setAuthMessage(null);
-              }}
-              className={`rounded-full px-5 py-2 text-xs font-bold transition-colors ${
-                authTab === 'entrar'
-                  ? 'bg-[#EC4899] text-white'
-                  : 'border border-white/15 bg-transparent text-[#cbd5e1] hover:border-[#EC4899]/60'
-              }`}
-            >
-              Já cadastrei — entrar
-            </button>
-          </div>
-
-          <form onSubmit={handleAdminPasswordSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-white">
-                E-mail
-              </label>
-              <div className="relative flex items-center">
-                <Send className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#94a3b8]" />
-                <input
-                  type="email"
-                  value={adminEmail}
-                  onChange={(e) => setAdminEmail(e.target.value)}
-                  placeholder="Ex.: admin@salaochic.com.br"
-                  className="h-12 w-full rounded-xl border border-white/10 bg-[#0F172A] pl-10 pr-4 text-sm text-[#e2e8f0] placeholder:text-[#64748b] focus:border-[#EC4899] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold text-white">
-                  Senha
-                </label>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAuthMessage('Enviamos as instruções de recuperação para o seu e-mail.')
-                  }
-                  className="text-xs font-semibold text-[#EC4899] hover:text-[#F472B6]"
-                >
-                  Esqueci minha senha
-                </button>
-              </div>
-              <div className="relative flex items-center">
-                <Lock className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#94a3b8]" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={adminPassword}
-                  onChange={(e) => setAdminPassword(e.target.value)}
-                  placeholder="8+ caracteres, com letra e número"
-                  className="h-12 w-full rounded-xl border border-white/10 bg-[#0F172A] pl-10 pr-20 text-sm text-[#e2e8f0] placeholder:text-[#64748b] focus:border-[#EC4899] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3.5 text-xs font-bold text-[#EC4899] hover:text-[#F472B6]"
-                >
-                  {showPassword ? 'Ocultar' : 'Mostrar'}
-                </button>
-              </div>
-            </div>
-
-            {authTab === 'cadastrar' && (
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-white">
-                  Confirmar senha
-                </label>
-                <div className="relative flex items-center">
-                  <Lock className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#94a3b8]" />
-                  <input
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    value={adminConfirmPassword}
-                    onChange={(e) => setAdminConfirmPassword(e.target.value)}
-                    placeholder="Digite a mesma senha de novo"
-                    className="h-12 w-full rounded-xl border border-white/10 bg-[#0F172A] pl-10 pr-20 text-sm text-[#e2e8f0] placeholder:text-[#64748b] focus:border-[#EC4899] focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword((v) => !v)}
-                    className="absolute right-3.5 text-xs font-bold text-[#EC4899] hover:text-[#F472B6]"
-                  >
-                    {showConfirmPassword ? 'Ocultar' : 'Mostrar'}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {authMessage && (
-              <p className="rounded-lg bg-[#0F172A] px-3 py-2 text-xs font-medium text-[#f472b6]">
-                {authMessage}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={authLoading}
-              className="mt-2 flex h-12 w-full items-center justify-center rounded-xl bg-[#EC4899] px-4 text-sm font-bold text-white shadow-md transition-colors hover:bg-[#F472B6] disabled:opacity-60"
-            >
-              {authTab === 'cadastrar'
-                ? 'Cadastrar senha e acessar o painel'
-                : 'Acessar o painel'}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -553,6 +924,15 @@ export default function AdminManagementView({
           </button>
         </div>
       </div>
+
+      {adminDataError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-[#EC4899]/50 bg-[#3F465C] px-4 py-3 text-sm text-[#f9a8d4]"
+        >
+          {adminDataError}
+        </div>
+      )}
 
       {/* Sub-navigation Tabs + Global Date Filter */}
       <div className="flex flex-wrap items-center gap-2 border-b border-white/8 pb-4">

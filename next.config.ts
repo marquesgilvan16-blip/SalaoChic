@@ -8,18 +8,13 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  // Allow access to remote image placeholder.
+  // Firebase Hosting clássico (Spark, sem custo): site estático exportado
+  // para a pasta out/. Sem servidor, sem otimizador de imagem do Next;
+  // as fotos do modelo já vão comprimidas no tamanho de tela.
+  output: 'export',
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'picsum.photos',
-        port: '',
-        pathname: '/**', // This allows any path under the hostname
-      },
-    ],
+    unoptimized: true,
   },
-  ...(process.env.VERCEL ? {} : { output: 'standalone' }),
   transpilePackages: ['motion'],
   webpack: (config, {dev}) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.

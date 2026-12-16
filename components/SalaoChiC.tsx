@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -22,6 +22,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { User } from 'firebase/auth';
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   onSnapshot,
@@ -60,11 +61,12 @@ import {
 } from '@/lib/types';
 import {
   OperationType,
-  db,
+  getClientDb,
   getCachedDriveToken,
   handleFirestoreError,
   hasActiveFirebaseAuth,
   initFirebaseAuth,
+  isAdminEmail,
   isUserAdmin,
   logoutFirebase,
   signInWithGoogleDrive,
@@ -91,6 +93,137 @@ interface WhatsAppDispatchSummary {
   status: 'enviado' | 'link_gerado';
 }
 
+// Registro gravado por outra tela, versão antiga ou banco compartilhado
+// pode vir sem campo ou com tipo diferente. Normalizar na entrada evita
+// que a tela quebre ao abrir o painel (formatBRL, telefone do WhatsApp
+// e datas esperam número/texto sempre presentes).
+const asText = (value: unknown, fallback = ''): string =>
+  typeof value === 'string' ? value : fallback;
+const asNumber = (value: unknown): number => {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+};
+const asIsoDate = (value: unknown): string => {
+  if (typeof value === 'string' && !Number.isNaN(Date.parse(value))) return value;
+  const maybeTimestamp = value as { toDate?: () => Date } | null;
+  if (maybeTimestamp && typeof maybeTimestamp.toDate === 'function') {
+    try {
+      const date = maybeTimestamp.toDate();
+      if (!Number.isNaN(date.getTime())) return date.toISOString();
+    } catch {
+      // data inválida cai no retorno abaixo
+    }
+  }
+  return new Date().toISOString();
+};
+const APPOINTMENT_STATUSES = [
+  'aguardando_sinal',
+  'confirmado',
+  'em_atendimento',
+  'concluido',
+  'cancelado',
+];
+const PAYMENT_METHODS = ['PIX', 'Especie', 'Cartao'];
+const TRANSACTION_TYPES = [
+  'entrada_sinal',
+  'entrada_saldo',
+  'venda_produto',
+  'despesa',
+];
+function normalizeAppointment(raw: Record<string, unknown>, docId = ''): AppointmentRecord {
+  return {
+    id: asText(raw.id, docId),
+    code: asText(raw.code),
+    clientId: asText(raw.clientId),
+    clientName: asText(raw.clientName, 'Cliente'),
+    clientPhone: asText(raw.clientPhone),
+    classification: (['adulto', 'idoso', 'crianca'].includes(
+      asText(raw.classification)
+    )
+      ? asText(raw.classification)
+      : undefined) as CustomerClassification | undefined,
+    barberId: asText(raw.barberId),
+    barberName: asText(raw.barberName),
+    serviceTitle: asText(raw.serviceTitle),
+    addonTitle: asText(raw.addonTitle) || undefined,
+    date: asText(raw.date),
+    time: asText(raw.time),
+    totalAmount: asNumber(raw.totalAmount),
+    depositAmount: asNumber(raw.depositAmount),
+    remainingAmount: asNumber(raw.remainingAmount),
+    paymentMethod: (PAYMENT_METHODS.includes(asText(raw.paymentMethod))
+      ? asText(raw.paymentMethod)
+      : 'PIX') as PaymentMethod,
+    status: (APPOINTMENT_STATUSES.includes(asText(raw.status))
+      ? asText(raw.status)
+      : 'aguardando_sinal') as AppointmentStatus,
+    loyaltyCredited: Boolean(raw.loyaltyCredited),
+    whatsappClientSent: Boolean(raw.whatsappClientSent),
+    whatsappBarberSent: Boolean(raw.whatsappBarberSent),
+    createdAtIso: asIsoDate(raw.createdAtIso ?? raw.createdAt),
+  };
+}
+function normalizeSupply(raw: Record<string, unknown>, docId = ''): SupplyItem {
+  return {
+    id: asText(raw.id, docId),
+    name: asText(raw.name, 'Item sem nome'),
+    category: asText(raw.category, 'Geral'),
+    quantity: asNumber(raw.quantity),
+    unit: asText(raw.unit, 'unid') || 'unid',
+    minStock: asNumber(raw.minStock),
+    unitCost: asNumber(raw.unitCost),
+    updatedAtIso: asIsoDate(raw.updatedAtIso ?? raw.updatedAt),
+  };
+}
+function normalizeTransaction(raw: Record<string, unknown>, docId = ''): CashTransaction {
+  return {
+    id: asText(raw.id, docId),
+    appointmentId: asText(raw.appointmentId) || undefined,
+    clientId: asText(raw.clientId),
+    description: asText(raw.description),
+    type: (TRANSACTION_TYPES.includes(asText(raw.type))
+      ? asText(raw.type)
+      : 'entrada_saldo') as CashTransaction['type'],
+    method: (PAYMENT_METHODS.includes(asText(raw.method))
+      ? asText(raw.method)
+      : 'PIX') as PaymentMethod,
+    amount: asNumber(raw.amount),
+    createdAtIso: asIsoDate(raw.createdAtIso ?? raw.createdAt),
+  };
+}
+const asRecordArray = (value: unknown): Record<string, unknown>[] =>
+  Array.isArray(value)
+    ? value.filter(
+        (item): item is Record<string, unknown> =>
+          Boolean(item) && typeof item === 'object'
+      )
+    : [];
+const WAITLIST_STATUSES = ['esperando', 'notificado', 'atendido', 'cancelado'];
+const WAITLIST_PERIODS = ['qualquer', 'manha', 'tarde', 'noite'];
+function normalizeWaitlist(raw: Record<string, unknown>): WaitlistRecord {
+  return {
+    id: asText(raw.id),
+    clientName: asText(raw.clientName, 'Cliente'),
+    clientPhone: asText(raw.clientPhone),
+    barberId: asText(raw.barberId),
+    barberName: asText(raw.barberName),
+    serviceTitle: asText(raw.serviceTitle),
+    classification: (['adulto', 'idoso', 'crianca'].includes(asText(raw.classification))
+      ? asText(raw.classification)
+      : 'adulto') as CustomerClassification,
+    preferredDate: asText(raw.preferredDate),
+    preferredPeriod: (WAITLIST_PERIODS.includes(asText(raw.preferredPeriod))
+      ? asText(raw.preferredPeriod)
+      : 'qualquer') as WaitlistRecord['preferredPeriod'],
+    status: (WAITLIST_STATUSES.includes(asText(raw.status))
+      ? asText(raw.status)
+      : 'esperando') as WaitlistRecord['status'],
+    createdAtIso: asIsoDate(raw.createdAtIso ?? raw.createdAt),
+    notifiedAtIso: asText(raw.notifiedAtIso) || undefined,
+    notes: asText(raw.notes) || undefined,
+  };
+}
+
 export default function CorteFinoApp() {
   const [activeTab, setActiveTab] = useState<AppTab>('inicio');
   const [adminSubTab, setAdminSubTab] = useState<AdminSubTab>('proximos');
@@ -99,6 +232,7 @@ export default function CorteFinoApp() {
   const [user, setUser] = useState<User | null>(null);
   const [driveToken, setDriveToken] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
+  const [adminDataError, setAdminDataError] = useState<string | null>(null);
 
   // Client booking state
   const [clientName, setClientName] = useState('');
@@ -191,23 +325,36 @@ export default function CorteFinoApp() {
         const savedApts = window.localStorage.getItem('SalãoChic_apts_v1');
         if (savedApts)
           setAppointments(
-            (JSON.parse(savedApts) as AppointmentRecord[]).filter(
-              (a) => a.id !== 'apt_demo_7905' && a.id !== 'apt_demo_7904'
-            )
+            asRecordArray(JSON.parse(savedApts))
+              .map((r) => normalizeAppointment(r))
+              .filter(
+                (a) => a.id !== 'apt_demo_7905' && a.id !== 'apt_demo_7904'
+              )
           );
         const savedSups = window.localStorage.getItem('SalãoChic_sups_v1');
-        if (savedSups) setSupplies(JSON.parse(savedSups));
+        if (savedSups)
+          setSupplies(
+            asRecordArray(JSON.parse(savedSups)).map((r) => normalizeSupply(r))
+          );
         const savedTxs = window.localStorage.getItem('SalãoChic_txs_v1');
         if (savedTxs)
           setTransactions(
-            (JSON.parse(savedTxs) as CashTransaction[]).filter(
-              (t) => t.id !== 'tx_demo_1' && t.id !== 'tx_demo_2'
-            )
+            asRecordArray(JSON.parse(savedTxs))
+              .map((r) => normalizeTransaction(r))
+              .filter((tx) => tx.id !== 'tx_demo_1' && tx.id !== 'tx_demo_2')
           );
         const savedStamps = window.localStorage.getItem('SalãoChic_stamps_v1');
-        if (savedStamps) setUserStamps(Number(savedStamps) || 3);
+        if (savedStamps) {
+          const parsedStamps = Number(savedStamps);
+          setUserStamps(Number.isFinite(parsedStamps) ? parsedStamps : 3);
+        }
         const savedWaitlist = window.localStorage.getItem('SalãoChic_waitlist_v1');
-        if (savedWaitlist) setWaitlist(JSON.parse(savedWaitlist));
+        if (savedWaitlist)
+          setWaitlist(
+            asRecordArray(JSON.parse(savedWaitlist)).map((r) =>
+              normalizeWaitlist(r)
+            )
+          );
         const savedTheme = window.localStorage.getItem('SalãoChic_theme_v1');
         if (savedTheme === 'light' || savedTheme === 'dark') {
           setTheme(savedTheme);
@@ -237,9 +384,16 @@ export default function CorteFinoApp() {
 
         if (!hasActiveFirebaseAuth()) return;
 
+        // Administrador ainda não verificado não carrega perfil, dados
+        // nem listeners do painel. A entrada mostra a mensagem de
+        // verificação e encerra essa sessão.
+        if (isAdminEmail(firebaseUser.email) && !firebaseUser.emailVerified) {
+          return;
+        }
+
         // Ensure user profile exists in Firestore
-        const userRef = doc(db, 'users', firebaseUser.uid);
         try {
+          const userRef = doc(getClientDb(), 'users', firebaseUser.uid);
           const snap = await getDoc(userRef);
           if (!snap.exists()) {
             await setDoc(userRef, {
@@ -253,8 +407,8 @@ export default function CorteFinoApp() {
               updatedAt: serverTimestamp(),
             });
           } else {
-            const data = snap.data();
-            if (typeof data.stamps === 'number') {
+            const data = snap.data() || {};
+            if (typeof data.stamps === 'number' && Number.isFinite(data.stamps)) {
               setUserStamps(data.stamps);
             }
           }
@@ -265,6 +419,7 @@ export default function CorteFinoApp() {
       () => {
         setUser(null);
         setDriveToken(null);
+        setAdminDataError(null);
       }
     );
     return () => unsub();
@@ -284,132 +439,130 @@ export default function CorteFinoApp() {
     }
   }, [appointments, supplies, transactions, userStamps, waitlist, theme]);
 
-  // Firestore real-time listeners when authenticated
+  // Listeners do Firestore. Dados do painel interno (agendamentos de
+  // todos, insumos e caixa) só são assinados depois de administrador com
+  // e-mail verificado. Administrador não verificado e visitante não
+  // disparam essas leituras. Falha de leitura vira aviso recuperável no
+  // painel, mantendo os dados anteriores na tela.
   useEffect(() => {
     if (!user || !hasActiveFirebaseAuth()) return;
+    if (isAdminEmail(user.email) && !user.emailVerified) return;
+
     const admin = isUserAdmin(user);
+    const unsubscribers: Array<() => void> = [];
+    const dataErrorMessage =
+      'Alguns dados do painel não carregaram agora. Confira a conexão e tente abrir o painel de novo; nenhum dado foi apagado.';
+    const reportDataError = (err: unknown, path: string) => {
+      handleFirestoreError(err, OperationType.LIST, path);
+      if (admin) setAdminDataError(dataErrorMessage);
+    };
 
-    const slotsQ = query(
-      collection(db, 'booked_slots'),
-      where('status', '==', 'reserved')
-    );
-    const unsubSlots = onSnapshot(
-      slotsQ,
-      (snap) => {
-        const nextSet = new Set<string>();
-        snap.docs.forEach((d) => {
-          const data = d.data();
-          nextSet.add(`${data.barberId}_${data.date}_${data.time}`);
-        });
-        setFirestoreOccupiedKeys(nextSet);
-      },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'booked_slots')
-    );
+    try {
+      const slotsQ = query(
+        collection(getClientDb(), 'booked_slots'),
+        where('status', '==', 'reserved')
+      );
+      unsubscribers.push(
+        onSnapshot(
+          slotsQ,
+          (snap) => {
+            try {
+              const nextSet = new Set<string>();
+              snap.docs.forEach((d) => {
+                const data = d.data() || {};
+                nextSet.add(
+                  `${asText(data.barberId)}_${asText(data.date)}_${asText(data.time)}`
+                );
+              });
+              setFirestoreOccupiedKeys(nextSet);
+            } catch (err) {
+              reportDataError(err, 'booked_slots');
+            }
+          },
+          (err) => reportDataError(err, 'booked_slots')
+        )
+      );
 
-    const aptQ = admin
-      ? query(collection(db, 'appointments'))
-      : query(
-          collection(db, 'appointments'),
-          where('clientId', '==', user.uid)
+      const aptQ = admin
+        ? query(collection(getClientDb(), 'appointments'))
+        : query(
+            collection(getClientDb(), 'appointments'),
+            where('clientId', '==', user.uid)
+          );
+      unsubscribers.push(
+        onSnapshot(
+          aptQ,
+          (snap) => {
+            try {
+              const loaded: AppointmentRecord[] = snap.docs.map((d) =>
+                normalizeAppointment(d.data() || {}, d.id)
+              );
+              loaded.sort((a, b) =>
+                b.createdAtIso.localeCompare(a.createdAtIso)
+              );
+              if (admin || loaded.length > 0) {
+                setAppointments(loaded);
+              }
+              if (admin) setAdminDataError(null);
+            } catch (err) {
+              reportDataError(err, 'appointments');
+            }
+          },
+          (err) => reportDataError(err, 'appointments')
+        )
+      );
+
+      if (admin) {
+        unsubscribers.push(
+          onSnapshot(
+            collection(getClientDb(), 'supplies'),
+            (snap) => {
+              try {
+                setSupplies(
+                  snap.docs.map((d) => normalizeSupply(d.data() || {}, d.id))
+                );
+                setAdminDataError(null);
+              } catch (err) {
+                reportDataError(err, 'supplies');
+              }
+            },
+            (err) => reportDataError(err, 'supplies')
+          )
         );
-    const unsubApts = onSnapshot(
-      aptQ,
-      (snap) => {
-        if (!snap.empty) {
-          const loaded: AppointmentRecord[] = snap.docs.map((d) => {
-            const data = d.data();
-            return {
-              id: data.id,
-              code: data.code,
-              clientId: data.clientId,
-              clientName: data.clientName,
-              clientPhone: data.clientPhone,
-              barberId: data.barberId,
-              barberName: data.barberName,
-              serviceTitle: data.serviceTitle,
-              addonTitle: data.addonTitle,
-              date: data.date,
-              time: data.time,
-              totalAmount: data.totalAmount,
-              depositAmount: data.depositAmount,
-              remainingAmount: data.remainingAmount,
-              paymentMethod: data.paymentMethod,
-              status: data.status,
-              loyaltyCredited: Boolean(data.loyaltyCredited),
-              whatsappClientSent: Boolean(data.whatsappClientSent),
-              whatsappBarberSent: Boolean(data.whatsappBarberSent),
-              createdAtIso: data.createdAt?.toDate
-                ? data.createdAt.toDate().toISOString()
-                : new Date().toISOString(),
-            };
-          });
-          loaded.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
-          setAppointments(loaded);
-        }
-      },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'appointments')
-    );
 
-    let unsubSupplies: (() => void) | undefined;
-    let unsubTx: (() => void) | undefined;
-    if (admin) {
-      unsubSupplies = onSnapshot(
-        collection(db, 'supplies'),
-        (snap) => {
-          if (!snap.empty) {
-            const items: SupplyItem[] = snap.docs.map((d) => {
-              const data = d.data();
-              return {
-                id: data.id,
-                name: data.name,
-                category: data.category,
-                quantity: data.quantity,
-                unit: data.unit,
-                minStock: data.minStock,
-                unitCost: data.unitCost,
-                updatedAtIso: data.updatedAt?.toDate
-                  ? data.updatedAt.toDate().toISOString()
-                  : new Date().toISOString(),
-              };
-            });
-            setSupplies(items);
-          }
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'supplies')
-      );
-
-      unsubTx = onSnapshot(
-        collection(db, 'transactions'),
-        (snap) => {
-          if (!snap.empty) {
-            const list: CashTransaction[] = snap.docs.map((d) => {
-              const data = d.data();
-              return {
-                id: data.id,
-                appointmentId: data.appointmentId,
-                clientId: data.clientId,
-                description: data.description,
-                type: data.type,
-                method: data.method,
-                amount: data.amount,
-                createdAtIso: data.createdAt?.toDate
-                  ? data.createdAt.toDate().toISOString()
-                  : new Date().toISOString(),
-              };
-            });
-            list.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
-            setTransactions(list);
-          }
-        },
-        (err) => handleFirestoreError(err, OperationType.LIST, 'transactions')
-      );
+        unsubscribers.push(
+          onSnapshot(
+            collection(getClientDb(), 'transactions'),
+            (snap) => {
+              try {
+                const list: CashTransaction[] = snap.docs.map((d) =>
+                  normalizeTransaction(d.data() || {}, d.id)
+                );
+                list.sort((a, b) =>
+                  b.createdAtIso.localeCompare(a.createdAtIso)
+                );
+                setTransactions(list);
+                setAdminDataError(null);
+              } catch (err) {
+                reportDataError(err, 'transactions');
+              }
+            },
+            (err) => reportDataError(err, 'transactions')
+          )
+        );
+      }
+    } catch (err) {
+      reportDataError(err, 'firestore-listeners');
     }
 
     return () => {
-      unsubSlots();
-      unsubApts();
-      if (unsubSupplies) unsubSupplies();
-      if (unsubTx) unsubTx();
+      unsubscribers.forEach((unsubscribe) => {
+        try {
+          unsubscribe();
+        } catch {
+          // Encerrar listener não pode derrubar a tela.
+        }
+      });
     };
   }, [user]);
 
@@ -496,30 +649,28 @@ export default function CorteFinoApp() {
     apt: AppointmentRecord,
     target: 'cliente' | 'cabeleireira' | 'ambos'
   ) => {
+    // Versão estática sem custo: gera links wa.me no navegador.
+    // Envio automático por webhook é adicional com servidor do cliente.
     const barberObj = SalãoChic_BARBERS.find((b) => b.id === apt.barberId);
-    const res = await fetch('/api/whatsapp/notify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        appointment: apt,
-        target,
-        barberPhone: barberObj?.whatsappPhone,
-      }),
-    });
-    if (!res.ok) return [];
-    const data = (await res.json()) as {
-      dispatches: {
-        role: 'cliente' | 'cabeleireira';
-        recipientName: string;
-        phone: string;
-        message: string;
-        waMeUrl: string;
-        channel: 'webhook' | 'wa_me';
-        status: 'enviado' | 'link_gerado';
-      }[];
-    };
-
-    const newLogs: WhatsAppLogRecord[] = data.dispatches.map((d) => ({
+    const dispatches: {
+      role: 'cliente' | 'cabeleireira';
+      recipientName: string;
+      phone: string;
+      message: string;
+      waMeUrl: string;
+      channel: 'webhook' | 'wa_me';
+      status: 'enviado' | 'link_gerado';
+    }[] = [];
+    if (target === 'cliente' || target === 'ambos') {
+      const message = buildClientWhatsAppMessage(apt);
+      dispatches.push({ role: 'cliente', recipientName: apt.clientName, phone: apt.clientPhone, message, waMeUrl: buildWaMeLink(apt.clientPhone, message), channel: 'wa_me', status: 'link_gerado' });
+    }
+    if (target === 'cabeleireira' || target === 'ambos') {
+      const phone = barberObj?.whatsappPhone || apt.clientPhone;
+      const message = buildBarberWhatsAppMessage(apt);
+      dispatches.push({ role: 'cabeleireira', recipientName: apt.barberName, phone, message, waMeUrl: buildWaMeLink(phone, message), channel: 'wa_me', status: 'link_gerado' });
+    }
+    const newLogs: WhatsAppLogRecord[] = dispatches.map((d) => ({
       id: `wa_${Date.now()}_${d.role}`,
       appointmentId: apt.id,
       clientId: apt.clientId,
@@ -538,7 +689,7 @@ export default function CorteFinoApp() {
       for (const log of newLogs) {
         if (isUserAdmin(user) || log.recipientRole === 'cliente') {
           try {
-            await setDoc(doc(db, 'whatsapp_logs', log.id), {
+            await setDoc(doc(getClientDb(), 'whatsapp_logs', log.id), {
               id: log.id,
               appointmentId: log.appointmentId,
               clientId: user.uid,
@@ -556,7 +707,7 @@ export default function CorteFinoApp() {
       }
     }
 
-    return data.dispatches;
+    return dispatches;
   };
 
   const handleConfirmPayment = async (method: PaymentMethod) => {
@@ -641,7 +792,7 @@ export default function CorteFinoApp() {
           /[^a-zA-Z0-9_-]/g,
           '_'
         );
-        const batch = writeBatch(db);
+        const batch = writeBatch(getClientDb());
         const aptPayload: Record<string, unknown> = {
           id: newAppointment.id,
           code: newAppointment.code,
@@ -667,8 +818,8 @@ export default function CorteFinoApp() {
         if (newAppointment.addonTitle) {
           aptPayload.addonTitle = newAppointment.addonTitle;
         }
-        batch.set(doc(db, 'appointments', aptId), aptPayload);
-        batch.set(doc(db, 'booked_slots', slotId), {
+        batch.set(doc(getClientDb(), 'appointments', aptId), aptPayload);
+        batch.set(doc(getClientDb(), 'booked_slots', slotId), {
           barberId: activeBarber.id,
           date: selectedDate,
           time: selectedTime,
@@ -677,7 +828,7 @@ export default function CorteFinoApp() {
           status: 'reserved',
           createdAt: serverTimestamp(),
         });
-        batch.set(doc(db, 'transactions', txId), {
+        batch.set(doc(getClientDb(), 'transactions', txId), {
           id: txId,
           appointmentId: aptId,
           clientId: user.uid,
@@ -764,7 +915,7 @@ export default function CorteFinoApp() {
 
     if (user && isUserAdmin(user) && hasActiveFirebaseAuth()) {
       try {
-        await updateDoc(doc(db, 'appointments', aptId), {
+        await updateDoc(doc(getClientDb(), 'appointments', aptId), {
           status: newStatus,
           loyaltyCredited: shouldCreditStamp ? true : targetApt.loyaltyCredited,
           updatedAt: serverTimestamp(),
@@ -825,7 +976,7 @@ export default function CorteFinoApp() {
 
     if (user && isUserAdmin(user) && hasActiveFirebaseAuth()) {
       try {
-        await setDoc(doc(db, 'supplies', supplyId), {
+        await setDoc(doc(getClientDb(), 'supplies', supplyId), {
           id: target.id,
           name: target.name,
           category: target.category,
@@ -858,7 +1009,7 @@ export default function CorteFinoApp() {
     setSupplies((prev) => [newItem, ...prev]);
     if (user && isUserAdmin(user) && hasActiveFirebaseAuth()) {
       try {
-        await setDoc(doc(db, 'supplies', id), {
+        await setDoc(doc(getClientDb(), 'supplies', id), {
           id,
           ...item,
           updatedAt: serverTimestamp(),
@@ -878,8 +1029,7 @@ export default function CorteFinoApp() {
 
     if (user && isUserAdmin(user) && hasActiveFirebaseAuth()) {
       try {
-        const { deleteDoc } = await import('firebase/firestore');
-        await deleteDoc(doc(db, 'supplies', supplyId));
+        await deleteDoc(doc(getClientDb(), 'supplies', supplyId));
       } catch (err) {
         console.warn('Erro ao remover insumo no Firestore:', err);
       }
@@ -978,7 +1128,7 @@ export default function CorteFinoApp() {
     setTransactions((prev) => [newTx, ...prev]);
     if (user && isUserAdmin(user) && hasActiveFirebaseAuth()) {
       try {
-        await setDoc(doc(db, 'transactions', id), {
+        await setDoc(doc(getClientDb(), 'transactions', id), {
           id,
           clientId: user.uid,
           description: tx.description,
@@ -1074,6 +1224,7 @@ export default function CorteFinoApp() {
     }
     setUser(null);
     setDriveToken(null);
+    setAdminDataError(null);
     setClientName('');
     setClientPhone('');
     setPreferredBarberId('any');
@@ -1310,6 +1461,7 @@ export default function CorteFinoApp() {
                 isSignedIn={Boolean(user)}
                 isAdmin={isUserAdmin(user)}
                 authLoading={authLoading}
+                adminDataError={adminDataError}
                 driveSyncResult={driveSyncResult}
                 driveError={driveError}
                 onUpdateAppointmentStatus={handleUpdateAppointmentStatus}

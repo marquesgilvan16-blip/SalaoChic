@@ -24,6 +24,8 @@ import {
   ServiceItem,
   formatBRL,
 } from '@/lib/types';
+import { generatePixQr } from '@/lib/pix';
+import { PIX_IS_DEMO } from '@/lib/business-config';
 
 interface WhatsAppDispatchSummary {
   role: 'cliente' | 'cabeleireira';
@@ -70,9 +72,7 @@ export default function PixPaymentView({
   const [method, setMethod] = useState<PaymentMethod>('PIX');
   const [secondsLeft, setSecondsLeft] = useState(516); // 08:36 min
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
-  const [brCode, setBrCode] = useState<string>(
-    '00020126580014br.gov.bcb.pix0136SalãoChic.reservas@barbearia.com.br'
-  );
+  const [brCode, setBrCode] = useState<string>('');
   const [copied, setCopied] = useState(false);
 
   const servicesTotal = selectedServices.reduce((s, i) => s + i.price, 0);
@@ -94,25 +94,16 @@ export default function PixPaymentView({
     let cancelled = false;
     async function loadPix() {
       try {
-        const res = await fetch('/api/pix', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            amount: depositAmount > 0 ? depositAmount : 20.6,
-            code: 'SalãoChic',
-          }),
-        });
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          brCode: string;
-          qrDataUrl: string;
-        };
+        const data = await generatePixQr(
+          depositAmount > 0 ? depositAmount : 20.6,
+          'SALAOCHIC'
+        );
         if (!cancelled) {
           setBrCode(data.brCode);
           setQrDataUrl(data.qrDataUrl);
         }
       } catch (err) {
-        console.error('Erro ao carregar QR Code PIX:', err);
+        console.error('Erro ao gerar QR Code PIX:', err);
       }
     }
     loadPix();
@@ -205,8 +196,8 @@ export default function PixPaymentView({
                     <p className="font-mono-tabular mt-0.5 text-[11px] text-[#94a3b8]">
                       {d.phone} ·{' '}
                       {d.status === 'enviado'
-                        ? 'Enviado via API Webhook'
-                        : 'Pronto para envio instantâneo'}
+                        ? 'Link do WhatsApp pronto'
+                        : 'Toque para abrir no WhatsApp'}
                     </p>
                   </div>
                   <a
@@ -365,7 +356,7 @@ export default function PixPaymentView({
                     PIX Instantâneo · Mais rápido
                   </p>
                   <p className="text-xs text-[#94a3b8]">
-                    Aprovação imediata e disparo automático no WhatsApp
+                    Sinal de 20% e confirmação pelo WhatsApp
                   </p>
                 </div>
               </div>
@@ -406,6 +397,11 @@ export default function PixPaymentView({
                   <p className="text-center text-xs text-[#94a3b8]">
                     Aponte a câmera do aplicativo do seu banco
                   </p>
+                  {PIX_IS_DEMO && (
+                    <p className="rounded-full border border-[#EC4899]/45 bg-[#EC4899]/10 px-3 py-1 text-center text-[11px] font-semibold text-[#f472b6]">
+                      Demonstração — não pague este QR Code
+                    </p>
+                  )}
                 </div>
 
                 <div>

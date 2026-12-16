@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState } from 'react';
 import Image from 'next/image';
@@ -90,7 +90,7 @@ export default function WelcomeAccessView({
       setFormMessage(null);
       onUpdateClientInfo(cleanName, phoneInput, selectedBarber);
 
-      // Link direto e tentativa de envio automático do código para o WhatsApp cadastrado
+      // Link direto wa.me aberto pela pessoa; sem envio automático
       const otpMessage = `*SalãoChic — Código de Acesso*\n\nOlá, ${cleanName}! Seu código de confirmação no aplicativo é: *${code}*.\n\nUtilize este código para confirmar seu acesso rápido.`;
       const waLink = buildWaMeLink(phoneInput, otpMessage);
       if (typeof window !== 'undefined') {
@@ -130,7 +130,7 @@ export default function WelcomeAccessView({
             <span className="text-[#EC4899]">SalãoChic</span>
           </h1>
           <p className="max-w-xl text-sm leading-relaxed text-[#94a3b8] sm:text-base">
-            Agende seu atendimento em segundos, escolha sua cabeleireira especialista, confirme a reserva via PIX e receba atualizações automáticas no WhatsApp.
+            Agende seu atendimento em segundos, escolha sua cabeleireira especialista, confirme a reserva via PIX e receba a confirmação pelo WhatsApp.
           </p>
         </div>
 
